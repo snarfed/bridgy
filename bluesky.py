@@ -164,8 +164,7 @@ class Bluesky(models.Source):
       raise models.DisableSource()
     except requests.HTTPError as e:
       util.interpret_http_exception(e)
-      content_type = e.response.headers.get('Content-Type', '').split(';')[0]
-      if content_type == 'application/json':
+      if util.content_type(e.response) == 'application/json':
         resp = e.response.json()
         msg = resp.get('message') or ''
         if (resp.get('error') in lexrpc.client.TOKEN_ERRORS
