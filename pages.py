@@ -533,7 +533,7 @@ def redirect_to_front_page(_):
   return redirect(util.add_query_params('/', request.values.items()), code=301)
 
 
-@app.route('/logout')
+@app.post('/logout')
 def logout():
   """Redirect to the front page."""
   flash('Logged out.')

@@ -51,7 +51,9 @@
     <span class="p-name">{{ login.name }}</span>
   </a></nobr> |
   {% endfor %}
-  <a href="/logout">Log out</a>
+  <form action="/logout" method="post">
+    <input type="submit" class="btn-link" value="Log out" />
+  </form>
 {% endif %}
 {% endwith %}
 </div>

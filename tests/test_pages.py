@@ -583,11 +583,15 @@ class PagesTest(testutil.AppTest):
 
   def test_logout(self):
     util.now = lambda: datetime(2000, 1, 1, tzinfo=timezone.utc)
-    resp = self.client.get('/logout')
+    resp = self.client.post('/logout')
     self.assertIn('logins=;', resp.headers['Set-Cookie'])
     self.assertEqual(302, resp.status_code)
     self.assertEqual('http://localhost/', resp.headers['Location'])
     self.assertEqual(['Logged out.'], get_flashed_messages())
+
+  def test_logout_get_not_allowed(self):
+    resp = self.client.get('/logout')
+    self.assertEqual(405, resp.status_code)
 
   def test_edit_web_sites_get(self):
     resp = self.client.get('/edit-websites', query_string={
