@@ -29,6 +29,13 @@ app.post(flask_util.CSP_REPORT_PATH)(flask_util.csp_report)
 app.register_error_handler(Exception, flask_util.handle_exception)
 app.before_request(flask_util.canonicalize_domain(
   util.PRIMARY_DOMAIN, from_domains=util.OTHER_DOMAINS))
+# CSRF protection. exempt endpoints that clients on other sites call with their
+# own credentials, eg bearer tokens, not our session cookie
+app.before_request(flask_util.block_cross_origin(report_only=True, exempt_paths=(
+  '/micropub',
+  '/publish/webmention',
+  '/webmention/',
+)))
 if appengine_info.LOCAL_SERVER and not appengine_info.TESTING:
   flask_gae_static.init_app(app)
 
