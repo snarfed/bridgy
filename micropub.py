@@ -85,7 +85,7 @@ class Micropub(PublishBase):
     self.error('unauthorized', 'No publish user found with that token', status=401)
 
   def dispatch_request(self):
-    logger.info(f'Params: {list(request.values.items())}')
+    logger.info(f'Params: {util.redact(request.values)}')
 
     # auth
     self.source = self.load_source()

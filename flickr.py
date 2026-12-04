@@ -122,7 +122,7 @@ class AddOrDelete(oauth_flickr.Callback, AuthHandler):
   trigger another round of auth with elevated permissions.
   """
   def finish(self, auth_entity, state=None):
-    logger.debug(f'finish with {auth_entity}, {state}')
+    logger.debug(f'finish with {auth_entity.key if auth_entity else None}, {state}')
     util.finish_auth(Flickr, auth_entity, state)
 
 

@@ -174,7 +174,7 @@ class Callback(FlashErrors, oauth_mastodon.Callback):
   ON_ERROR_REDIRECT_TO = '/'
 
   def finish(self, auth_entity, state=None):
-    logger.debug(f'finish with {auth_entity}, {state}')
+    logger.debug(f'finish with {auth_entity.key if auth_entity else None}, {state}')
     util.finish_auth(Mastodon, auth_entity, state)
 
 
