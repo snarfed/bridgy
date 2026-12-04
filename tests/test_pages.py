@@ -589,6 +589,11 @@ class PagesTest(testutil.AppTest):
     self.assertEqual('http://localhost/', resp.headers['Location'])
     self.assertEqual(['Logged out.'], get_flashed_messages())
 
+    cookie = self.client.get_cookie('__Host-session')
+    self.assertTrue(cookie.secure)
+    self.assertEqual('/', cookie.path)
+    self.assertTrue(cookie.origin_only)
+
   def test_logout_get_not_allowed(self):
     resp = self.client.get('/logout')
     self.assertEqual(405, resp.status_code)
