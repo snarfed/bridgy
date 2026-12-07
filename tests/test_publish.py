@@ -1143,21 +1143,22 @@ foo<br /> <blockquote>bar</blockquote>
         'collection': 'app.bsky.feed.post',
         'record': {
           '$type': 'app.bsky.feed.post',
-          'text': 'A reply (http://foo.com/bar)',
+          'text': 'A reply',
           'createdAt': '2022-01-02T03:04:05.000Z',
+          'embed': {
+            '$type': 'app.bsky.embed.external',
+            'external': {
+              '$type': 'app.bsky.embed.external#external',
+              'uri': 'http://foo.com/bar',
+              'title': 'Original post on foo.com',
+              'description': '',
+            },
+          },
           'reply': {
             '$type': 'app.bsky.feed.post#replyRef',
             'root': parent,
             'parent': parent,
           },
-          'facets': [{
-            '$type': 'app.bsky.richtext.facet',
-            'features': [{
-              '$type': 'app.bsky.richtext.facet#link',
-              'uri': 'http://foo.com/bar',
-            }],
-            'index': {'byteStart': 9, 'byteEnd': 27},
-          }],
         },
       })
 
