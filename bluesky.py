@@ -122,15 +122,25 @@ class Bluesky(models.Source):
     """Canonicalizes a post or object URL.
 
     Overrides :class:`Source`'s to convert ``staging.bsky.app`` to ``bsky.app``,
-    and to convert at:// URIs to bsky.app URLs.
+    to convert at:// URIs to bsky.app URLs, and to replace this user's handle
+    with their DID.
+
+    https://github.com/snarfed/bridgy/issues/1923
     """
     if url.startswith('at://'):
-      url = gr_bluesky.at_uri_to_web_url(url, handle=self.username)
+      url = gr_bluesky.at_uri_to_web_url(url)
       if not url:
         return None
 
     url = url.replace('https://staging.bsky.app/', 'https://bsky.app/')
-    return super().canonicalize_url(url)
+    url = super().canonicalize_url(url)
+
+    handle_url = f'https://bsky.app/profile/{self.username}'
+    if url and self.username and (url == handle_url
+                                  or url.startswith(f'{handle_url}/')):
+      url = f'https://bsky.app/profile/{self.key_id()}{url.removeprefix(handle_url)}'
+
+    return url
 
   def preprocess_for_publish(self, obj):
     """Extends :meth:`Source.preprocess_for_publish` to omit at:// URIs for

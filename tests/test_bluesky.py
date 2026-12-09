@@ -88,9 +88,16 @@ class BlueskyTest(testutil.AppTest):
         ('https://bsky.app/foo', 'https://bsky.app/foo'),
         ('http://bsky.app/foo', 'https://bsky.app/foo'),
         ('https://staging.bsky.app/foo', 'https://bsky.app/foo'),
-        ('at://did:web:alice.com', 'https://bsky.app/profile/alice.com'),
-        ('at://did:web:alice.com/app.bsky.feed.post/123', 'https://bsky.app/profile/alice.com/post/123'),
+        ('at://did:web:alice.com', 'https://bsky.app/profile/did:web:alice.com'),
+        ('at://did:web:alice.com/app.bsky.feed.post/123', 'https://bsky.app/profile/did:web:alice.com/post/123'),
         ('at://did:web:alice.com/site.standard.document/123', None),
+        ('at://did:plc:bob/app.bsky.feed.post/123', 'https://bsky.app/profile/did:plc:bob/post/123'),
+        # https://github.com/snarfed/bridgy/issues/1923
+        ('https://bsky.app/profile/alice.com', 'https://bsky.app/profile/did:web:alice.com'),
+        ('https://bsky.app/profile/alice.com/post/123', 'https://bsky.app/profile/did:web:alice.com/post/123'),
+        ('https://bsky.app/profile/did:web:alice.com/post/123', 'https://bsky.app/profile/did:web:alice.com/post/123'),
+        ('https://bsky.app/profile/alice.com.evil/post/123', 'https://bsky.app/profile/alice.com.evil/post/123'),
+        ('https://bsky.app/profile/bob.example/post/123', 'https://bsky.app/profile/bob.example/post/123'),
     ]:
       self.assertEqual(expected, self.bsky.canonicalize_url(input))
 
