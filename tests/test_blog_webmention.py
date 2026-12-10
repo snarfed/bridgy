@@ -7,11 +7,15 @@ from webutil.util import json_dumps, json_loads
 import requests
 from werkzeug import exceptions
 
+from flask_app import app
 # import tumblr and wordpress_rest to get them into models.sources
 import blog_webmention, models, tumblr, util, wordpress_rest
 from models import BlogWebmention
 from . import testutil
 from .testutil import FakeSource
+
+app.add_url_rule('/webmention/fake', defaults={'site': 'fake'}, methods=['POST'],
+                 view_func=blog_webmention.BlogWebmentionView.as_view('test_blog_wm_fake'))
 
 
 class BlogWebmentionTest(testutil.AppTest):

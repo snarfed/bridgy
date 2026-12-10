@@ -29,7 +29,7 @@ import bluesky, flickr, github, mastodon, reddit, tumblr, wordpress_rest
 
 logger = logging.getLogger(__name__)
 
-SITES = ','.join(list(models.sources.keys()) + ['fake'])  # for unit tests
+SITES = ','.join(models.sources.keys())
 
 RECENT_PRIVATE_POSTS_THRESHOLD = 5
 
