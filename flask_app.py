@@ -31,7 +31,7 @@ app.before_request(flask_util.canonicalize_domain(
   util.PRIMARY_DOMAIN, from_domains=util.OTHER_DOMAINS))
 # CSRF protection. exempt endpoints that clients on other sites call with their
 # own credentials, eg bearer tokens, not our session cookie
-app.before_request(flask_util.block_cross_origin(report_only=True, exempt_paths=(
+app.before_request(flask_util.block_cross_origin(exempt_paths=(
   '/micropub',
   '/publish/webmention',
   '/webmention/',
