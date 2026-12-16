@@ -1,4 +1,5 @@
 /.well-known/acme-challenge/
+bluesky_oauth_private_jwk
 disqus_api_*
 facebook_app_*
 flickr_app_*

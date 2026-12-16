@@ -199,7 +199,7 @@ class OAuthCallback(FlashErrors, oauth_bluesky.OAuthCallback):
 Bluesky.OAUTH_START = OAuthStart
 
 
-@app.get('/bluesky/client-metadata.json')
+@app.get('/oauth-client-metadata.json')
 def bluesky_client_metadata():
   """https://docs.bsky.app/docs/advanced-guides/oauth-client#client-and-server-metadata"""
   return util.bluesky_oauth_client_metadata()

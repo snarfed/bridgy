@@ -465,7 +465,7 @@ def bluesky_oauth_client_metadata():
     """
     return {
         **oauth_bluesky.CLIENT_METADATA_TEMPLATE,
-        'client_id': host_url('/bluesky/client-metadata.json'),
+        'client_id': host_url('/oauth-client-metadata.json'),
         'client_name': 'Bridgy',
         'client_uri': host_url(),
         'redirect_uris': [

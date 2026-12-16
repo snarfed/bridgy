@@ -174,11 +174,11 @@ class BlueskyTest(testutil.AppTest):
       'https://pds.com/xrpc/app.bsky.feed.getAuthorFeed?actor=did%3Aweb%3Aalice.com')
 
   def test_bluesky_client_metadata(self):
-    resp = app.test_client().get('/bluesky/client-metadata.json')
+    resp = app.test_client().get('/oauth-client-metadata.json')
     self.assertEqual(200, resp.status_code)
     self.assert_equals({
       'application_type': 'web',
-      'client_id': 'http://localhost/bluesky/client-metadata.json',
+      'client_id': 'http://localhost/oauth-client-metadata.json',
       'client_name': 'Bridgy',
       'client_uri': 'http://localhost/',
       'dpop_bound_access_tokens': True,
