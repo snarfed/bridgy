@@ -325,7 +325,7 @@ asdf http://other/link qwert
     <a class="u-url" href="http://fa.ke/reposter_id"></a>
     <img class="u-photo" src="https://example.com/ryan/image" alt="" />
   </span>
-  <div class="e-content p-name">
+  <div class="e-content">
     message from sharer
   </div>
   <a class="u-repost-of" href="http://example.com/original/post"></a>
