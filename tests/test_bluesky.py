@@ -14,7 +14,7 @@ from requests_oauth2client import (
 )
 from werkzeug.routing import RequestRedirect
 
-from bluesky import Bluesky, Callback, OAuthCallback
+from bluesky import Bluesky, OAuthCallback
 from flask_app import app
 from models import DisableSource
 import util
@@ -126,11 +126,13 @@ class BlueskyTest(testutil.AppTest):
     self.bsky.features = ['listen', 'publish']
     self.bsky.put()
 
-    with self.assertRaises(RequestRedirect) as redir, app.test_request_context(data={
-        'operation': 'delete',
-        'feature': 'listen,publish',
-      }):
-      Callback('unused').finish(self.auth_entity)
+    state = util.encode_oauth_state({
+      'operation': 'delete',
+      'feature': 'listen,publish',
+      'source': self.bsky.key.urlsafe().decode(),
+    })
+    with self.assertRaises(RequestRedirect) as redir, app.test_request_context():
+      OAuthCallback('unused').finish(self.auth_entity, state=state)
 
     self.assertEqual('http://localhost/',
                      redir.exception.get_response().headers['Location'])
