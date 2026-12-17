@@ -318,5 +318,5 @@ foo
     self.assertEqual(302, resp.status_code)
     self.assertEqual('http://localhost/', resp.headers['Location'])
     self.assertEqual(
-      ["Bad state value, couldn't find your user"],
+      ['Bad state value, couldn&#39;t find your user'],
       get_flashed_messages())

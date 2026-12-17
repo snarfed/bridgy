@@ -28,6 +28,7 @@ app = [
     'gunicorn>=20.1.0',
     'humanize>=4.0',
     'lxml>=6.0',
+    'markupsafe>=3.0.3',
     'prawcore>=2.1',
     'requests>=2.22',
     'requests-oauth2client>=1.8.0',

@@ -19,7 +19,7 @@
         {% endif %}
         {{ blog.title }}
         {% if blog.pretty_url %}
-          ({{ blog.pretty_url|safe }})
+          ({{ blog.pretty_url }})
         {% else %}
           (<a target="_blank" href="http://{{ blog.domain }}/">{{ blog.domain }}</a>)
         {% endif %}

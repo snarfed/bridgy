@@ -27,6 +27,7 @@ import urllib.request, urllib.parse, urllib.error
 
 from flask import request
 from google.cloud import ndb
+from markupsafe import Markup
 from oauth_dropins import wordpress_rest as oauth_wordpress
 from webutil.flask_util import error, flash
 from webutil.util import json_dumps, json_loads
@@ -180,7 +181,7 @@ class WordPress(models.Source):
     except urllib.error.HTTPError as e:
       code, body = util.interpret_http_exception(e)
       if (code == '403' and '"API calls to this blog have been disabled."' in body):
-        flash(f'You need to <a href="http://jetpack.me/support/json-api/">enable the Jetpack JSON API</a> in {util.pretty_link(auth_entity.blog_url)}\'s WordPress admin console.')
+        flash(Markup('You need to <a href="http://jetpack.me/support/json-api/">enable the Jetpack JSON API</a> in {}\'s WordPress admin console.').format(util.pretty_link(auth_entity.blog_url)))
         redirect('/')
         return None
       raise

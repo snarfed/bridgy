@@ -6,6 +6,7 @@ from urllib.parse import urlencode, urlparse, parse_qs
 
 from flask import get_flashed_messages
 from google.cloud import ndb
+from markupsafe import Markup
 import tweepy
 from webutil.testutil import NOW, requests_response
 from webutil.util import json_dumps, json_loads
@@ -38,6 +39,19 @@ class PagesTest(testutil.AppTest):
     self.sources[0].put()
     self.auth_entities[0].access_token_str = 'towkin'
     self.auth_entities[0].put()
+
+  def test_flashed_messages(self):
+    with self.client.session_transaction() as sess:
+      sess['_flashes'] = [
+        ('message', Markup('<a href="http://x/">y</a>')),
+        ('message', 'a <b> c'),
+      ]
+
+    body = self.client.get('/about').get_data(as_text=True)
+    self.assert_multiline_in("""\
+<p class="message shadow"><a href="http://x/">y</a></p>
+<p class="message shadow">a &lt;b&gt; c</p>
+""", body, ignore_blanks=True)
 
   def test_front_page(self):
     resp = self.client.get('/')
@@ -827,7 +841,7 @@ class DiscoverTest(testutil.AppTest):
 
   def test_discover_url_silo_not_post_url(self):
     self.check_discover('http://fa.ke/',
-        "Sorry, that doesn't look like a FakeSource post URL.")
+        'Sorry, that doesn&#39;t look like a FakeSource post URL.')
 
   def test_discover_url_site_post_fetch_fails(self):
     self.check_fail('fooey', status_code=404)

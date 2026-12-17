@@ -48,6 +48,10 @@ class BlueskyTest(testutil.AppTest):
     self.auth_entity.put()
     self.bsky = Bluesky.new(auth_entity=self.auth_entity)
 
+  def test_button_html_str_form_extra(self):
+    with self.assertRaises(AssertionError):
+      Bluesky.button_html('listen', form_extra='<b>')
+
   def test_new(self):
     self.assertEqual(self.auth_entity, self.bsky.auth_entity.get())
     self.assertEqual('Alice', self.bsky.name)

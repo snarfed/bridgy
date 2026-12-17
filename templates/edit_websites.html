@@ -15,7 +15,7 @@
   {% for url in source.domain_urls %}
     <form method="post" action="">
       <p class="row big">
-        {{ util.pretty_link(url)|safe }}
+        {{ util.pretty_link(url) }}
         <input type="hidden" name="delete" value="{{ url }}" />
         <input type="hidden" name="source_key" value="{{ source.key.urlsafe().decode() }}" />
         <input type="hidden" name="token" value="{{ token }}" />

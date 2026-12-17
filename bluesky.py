@@ -7,6 +7,7 @@ from granary import as1
 from granary import bluesky as gr_bluesky
 from lexrpc.base import AT_URI_RE
 import lexrpc.client
+from markupsafe import Markup
 from oauth_dropins import bluesky as oauth_bluesky
 from webutil.flask_util import error, flash, FlashErrors
 from webutil.util import json_loads
@@ -99,14 +100,15 @@ class Bluesky(models.Source):
       return None
 
   @classmethod
-  def button_html(cls, feature, form_extra='', source=None, **kwargs):
+  def button_html(cls, feature, form_extra=Markup(''), source=None, **kwargs):
     """Override to POST directly to /bluesky/oauth/start with encoded state."""
+    assert isinstance(form_extra, Markup), form_extra
     state = util.encode_oauth_state({'operation': 'add', 'feature': feature})
 
     return cls.OAUTH_START.button_html(
         '/bluesky/oauth/start',
         form_extra=form_extra +
-          f'\n<input name="state" type="hidden" value="{state}" />',
+          Markup('\n<input name="state" type="hidden" value="{}" />').format(state),
         image_prefix='/oauth_dropins_static/',
         handle=source.username if source and source.username else None,
         **kwargs)

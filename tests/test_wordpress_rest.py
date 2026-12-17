@@ -101,7 +101,8 @@ class WordPressTest(testutil.AppTest):
       with self.assertRaises(RequestRedirect):
         self.assertIsNone(WordPress.new(auth_entity=self.auth_entity))
       self.assertIsNone(WordPress.query().get())
-      self.assertIn('enable the Jetpack JSON API', get_flashed_messages()[0])
+      self.assertEqual(['You need to <a href="http://jetpack.me/support/json-api/">enable the Jetpack JSON API</a> in <a href="http://my.wp.com/">my.wp.com</a>\'s WordPress admin console.'],
+                       get_flashed_messages())
 
   def test_site_lookup_api_disabled_error_finish(self):
     self.mock_urlopen.side_effect = urllib.error.HTTPError(
@@ -112,7 +113,8 @@ class WordPressTest(testutil.AppTest):
       with self.assertRaises(RequestRedirect):
         Add('test_site_lookup_api_disabled_error_finish').finish(self.auth_entity)
       self.assertIsNone(WordPress.query().get())
-      self.assertIn('enable the Jetpack JSON API', get_flashed_messages()[0])
+      self.assertEqual(['You need to <a href="http://jetpack.me/support/json-api/">enable the Jetpack JSON API</a> in <a href="http://my.wp.com/">my.wp.com</a>\'s WordPress admin console.'],
+                       get_flashed_messages())
 
   def test_create_comment_with_slug_lookup(self):
     self.mock_urlopen.side_effect = [

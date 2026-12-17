@@ -8,6 +8,7 @@ from google.cloud import ndb
 from granary import as1
 from granary import microformats2
 from granary import source as gr_source
+from markupsafe import Markup
 from oauth_dropins.instagram import INSTAGRAM_SESSIONID_COOKIE
 from webutil import webmention
 from webutil.flask_util import flash
@@ -546,15 +547,16 @@ class Source(StringIdModel, metaclass=SourceMeta):
     :meth:`oauth_dropins.handlers.Start.button_html`.
 
     Returns:
-      str: HTML
+      markupsafe.Markup: HTML
     """
     assert set(feature.split(',')) <= set(util.FEATURES)
-    form_extra = (kwargs.pop('form_extra', '') +
-                  f'<input name="feature" type="hidden" value="{feature}" />')
+    form_extra = kwargs.pop('form_extra', Markup(''))
+    assert isinstance(form_extra, Markup), form_extra
+    form_extra += Markup('<input name="feature" type="hidden" value="{}" />').format(feature)
 
     source = kwargs.pop('source', None)
     if source:
-      form_extra += f'\n<input name="id" type="hidden" value="{source.key_id()}" />'
+      form_extra += Markup('\n<input name="id" type="hidden" value="{}" />').format(source.key_id())
 
     if cls.OAUTH_START:
       return cls.OAUTH_START.button_html(
@@ -563,7 +565,7 @@ class Source(StringIdModel, metaclass=SourceMeta):
         image_prefix='/oauth_dropins_static/',
         **kwargs)
 
-    return ''
+    return Markup('')
 
   @classmethod
   @ndb.transactional()
@@ -627,7 +629,7 @@ class Source(StringIdModel, metaclass=SourceMeta):
         code, _ = util.interpret_http_exception(e)
         if (code in superfeedr.TRANSIENT_ERROR_HTTP_CODES or
             util.is_connection_failure(e)):
-          flash('Apologies, <a href="https://superfeedr.com/">Superfeedr</a> is having technical difficulties. Please try again later!', escape=False)
+          flash(Markup('Apologies, <a href="https://superfeedr.com/">Superfeedr</a> is having technical difficulties. Please try again later!'))
           return None
         raise
 

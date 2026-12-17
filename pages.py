@@ -9,6 +9,7 @@ from flask import request
 from google.cloud import ndb
 from granary import as1
 from granary.source import html_to_text
+from markupsafe import Markup
 from webutil import logs
 from webutil import flask_util
 from webutil.flask_util import error, flash
@@ -338,8 +339,8 @@ def process_webmention_links(e):
                      if url not in e.error),
       'Sent': set(link(url, None) for url in e.sent
                   if url not in (e.error + e.unsent)),
-      'No <a href="http://indiewebify.me/#send-webmentions">webmention</a> '
-      'support': set(link(url, None) for url in e.skipped),
+      Markup('No <a href="http://indiewebify.me/#send-webmentions">webmention</a> support'):
+        set(link(url, None) for url in e.skipped),
       })
 
 
@@ -456,12 +457,13 @@ def discover():
       source.updates = {'last_syndication_url': util.now()}
       models.Source.put_updates(source)
     else:
-      msg = f'Failed to fetch {util.pretty_link(url)} or find a {gr_source.NAME} syndication link.'
+      msg = Markup('Failed to fetch {link} or find a {silo} syndication link.'
+                   ).format(link=util.pretty_link(url), silo=gr_source.NAME)
 
   else:
     msg = f'Please enter a URL on either your web site or {gr_source.NAME}.'
 
-  flash(msg, escape=False)
+  flash(msg)
   return redirect(source.bridgy_url())
 
 
@@ -500,14 +502,14 @@ def edit_websites_post(source=None):
     resolved = Source.resolve_profile_url(add)
     if resolved:
       if resolved in source.domain_urls:
-        flash(f'{link} already exists.', escape=False)
+        flash(Markup('{} already exists.').format(link))
       else:
         source.domain_urls.append(resolved)
         source.domains = [util.domain_from_link(u) for u in source.domain_urls]
         source.put()
-        flash(f'Added {link}.', escape=False)
+        flash(Markup('Added {}.').format(link))
     else:
-      flash(f"{link} doesn't look like your web site. Try again?", escape=False)
+      flash(Markup("{} doesn't look like your web site. Try again?").format(link))
 
   else:
     assert delete
@@ -517,7 +519,7 @@ def edit_websites_post(source=None):
       error(f"{delete} not found in {source.label()}'s current web sites")
     source.domains = [util.domain_from_link(u) for u in source.domain_urls]
     source.put()
-    flash(f'Removed {link}.', escape=False)
+    flash(Markup('Removed {}.').format(link))
 
   return redirect(redirect_url)
 

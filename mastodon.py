@@ -5,6 +5,7 @@ import logging
 from flask import request
 from granary import mastodon as gr_mastodon
 from granary import source as gr_source
+from markupsafe import escape, Markup
 from oauth_dropins import mastodon as oauth_mastodon
 from webutil.flask_util import flash, FlashErrors
 from webutil.util import json_dumps, json_loads
@@ -125,15 +126,16 @@ class Mastodon(models.Source):
     instance = source.instance() if source else ''
     scopes = SCOPE_SEPARATOR.join(
       PUBLISH_SCOPES if 'publish' in feature else LISTEN_SCOPES)
-    return f"""\
-<form method="{'post' if instance else 'get'}" action="/mastodon/start">
+    return Markup("""\
+<form method="{method}" action="/mastodon/start">
   <input type="image" class="mastodon-button shadow" alt="Sign in with Mastodon"
          src="/oauth_dropins_static/mastodon_large.png" />
   <input name="feature" type="hidden" value="{feature}" />
   <input name="instance" type="hidden" value="{instance}" />
   <input name="scope" type="hidden" value="{scopes}" />
 </form>
-"""
+""").format(method='post' if instance else 'get', feature=feature,
+            instance=instance, scopes=scopes)
 
   def load_blocklist(self):
     try:
@@ -166,7 +168,7 @@ class Start(StartBase):
       return starter.redirect_url(*args, instance=request.form['instance'], **kwargs)
     except (ValueError, requests.HTTPError) as e:
       logger.warning('Bad Mastodon instance', exc_info=True)
-      flash(util.linkify(str(e), pretty=True), escape=False)
+      flash(Markup(util.linkify(escape(str(e)), pretty=True)))
       util.redirect(request.path)
 
 

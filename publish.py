@@ -5,7 +5,6 @@ Webmention spec: http://webmention.org/
 Bridgy request and response details: https://brid.gy/about#response
 """
 import collections
-from html import escape
 import logging
 import pprint
 import re
@@ -16,6 +15,7 @@ from google.cloud import ndb
 from granary import as1, microformats2
 from granary import source as gr_source
 import grpc
+from markupsafe import escape, Markup
 from oauth_dropins import (
   flickr as oauth_flickr,
   github as oauth_github,
@@ -326,9 +326,11 @@ class PublishBase(webmention.Webmention):
       return best_match
 
     if sources_ready:
-      msg = f'No account found that matches {util.pretty_link(url)}. Check that <a href="{util.host_url("/about#profile-link")}">the web site URL is in your silo profile</a>, then <a href="{request.host_url}">sign up again</a>.'
+      msg = Markup('No account found that matches {link}. Check that <a href="{about}">the web site URL is in your silo profile</a>, then <a href="{home}">sign up again</a>.').format(
+        link=util.pretty_link(url), about=util.host_url('/about#profile-link'),
+        home=request.host_url)
     else:
-      msg = f'Publish is not enabled for your account. <a href="{request.host_url}">Try signing up!</a>'
+      msg = Markup('Publish is not enabled for your account. <a href="{}">Try signing up!</a>').format(request.host_url)
     self.error(msg, html=msg)
 
   def attempt_single_item(self, item):
@@ -659,10 +661,11 @@ class Send(PublishBase):
     else:
       result = self._run()
       if result and result.content:
-        flash(f"Done! <a href=\"{self.entity.published.get('url')}\">Click here to view.</a>", escape=False)
+        flash(Markup('Done! <a href="{}">Click here to view.</a>').format(
+          self.entity.published.get('url')))
         granary_message = self.entity.published.get('granary_message')
         if granary_message:
-          flash(granary_message, escape=False)
+          flash(Markup(granary_message))
       # otherwise error() added an error message
 
     return redirect(source.bridgy_url())
@@ -677,7 +680,7 @@ class Send(PublishBase):
     return self.state['include_link']
 
   def error(self, error, html=None, **kwargs):
-    flash(html or util.linkify(escape(error)), escape=False)
+    flash(Markup(html or util.linkify(escape(error))))
     return super().error(error, html=html, http_response=False, **kwargs)
 
 

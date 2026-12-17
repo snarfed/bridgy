@@ -27,7 +27,7 @@
 <p id="edit-profile">First things first: what's your web site?
 {% block edit_profile %}
 {% endblock %}
-{{ source.button_html(','.join(source.features), source=source)|safe }}
+{{ source.button_html(','.join(source.features), source=source) }}
 </p>
 </div>
 
@@ -41,8 +41,8 @@ You
 
 {% if tumblr_promo or wordpress_promo %}
 Click here to add it:
-{% if tumblr_promo %}{{ sources['tumblr'].button_html('webmention')|safe }}{% endif %}
-{% if wordpress_promo %}{{ sources['wordpress'].button_html('webmention')|safe }}{% endif %}
+{% if tumblr_promo %}{{ sources['tumblr'].button_html('webmention') }}{% endif %}
+{% if wordpress_promo %}{{ sources['wordpress'].button_html('webmention') }}{% endif %}
 {% else %}
 <a href="http://indiewebcamp.com/webmention#Publishing_Software">Here are some
 resources.</a> If you're on
@@ -100,12 +100,12 @@ WordPress.com, <a href="/">sign up here!</a>
     Polled
     {{ logs.maybe_link(
          source.last_polled if source.rate_limited else source.last_poll_attempt,
-         source.key, time_class='dt-bridgy-last-polled', module='background')|safe
+         source.key, time_class='dt-bridgy-last-polled', module='background')
 
   }}{% endif %}{% if source.AUTO_POLL %},
   <!-- next poll -->
   next poll
-  {{ logs.maybe_link(next_poll, source.key, time_class="dt-bridgy-next-poll")|safe }}{% endif %}.
+  {{ logs.maybe_link(next_poll, source.key, time_class="dt-bridgy-next-poll") }}{% endif %}.
 
   {% if source.AUTO_POLL %}
     <input name="key" type="hidden" value="{{ source.key.urlsafe().decode() }}" />
@@ -120,7 +120,7 @@ WordPress.com, <a href="/">sign up here!</a>
   Last <a href="/about#link">syndication link</a> found
   {{ logs.maybe_link(source.last_syndication_url, source.key,
                      time_class='dt-bridgy-last-syndication-link',
-                     module='background')|safe }}.
+                     module='background') }}.
   <br />
 {% endif %}
 
@@ -148,7 +148,7 @@ WordPress.com, <a href="/">sign up here!</a>
 {% else %}
   Web site{{ s }} <a href="/about#link">crawled</a>
   {{ logs.maybe_link(source.last_hfeed_refetch, source.key,
-                     time_class='dt-bridgy-last-refetched', module='background')|safe }}.
+                     time_class='dt-bridgy-last-refetched', module='background') }}.
 {% endif %}
 <input name="key" type="hidden" value="{{ source.key.urlsafe().decode() }}" />
 <button id="crawl-now-button" type="submit" class="btn btn-default">Crawl now</button>
@@ -176,7 +176,7 @@ WordPress.com, <a href="/">sign up here!</a>
 {% if source.AUTO_POLL %}
 <data class="p-bridgy-listen-status" value="disabled">
 <span class="big">Enable <a href="/about#backfeed">backfeed</a>:</span>
-{{ source.button_html('listen,publish' if 'publish' in source.features else 'listen', source=source)|safe }}
+{{ source.button_html('listen,publish' if 'publish' in source.features else 'listen', source=source) }}
 </data>
 {% endif %}
 {% endif %}
@@ -260,7 +260,7 @@ WordPress.com, <a href="/">sign up here!</a>
 {% if source.CAN_PUBLISH %}
 <data class="p-bridgy-publish-status" value="disabled">
 <span class="big">Enable <a href="/about#publish">publishing</a>:</span>
-{{ source.button_html('listen,publish' if 'listen' in source.features else 'publish', source=source)|safe }}
+{{ source.button_html('listen,publish' if 'listen' in source.features else 'publish', source=source) }}
 </data>
 {% endif %}
 {% endif %}
@@ -311,13 +311,13 @@ WordPress.com, <a href="/">sign up here!</a>
 
     {% if response.original_links %}
       <li>Original:
-      {{ response.original_links|join(', ')|safe }}
+      {{ response.original_links|join(', ') }}
       </li>
     {% endif %}
     </ul>
 
    </div><div class="col-sm-2">
-     {{ logs.maybe_link(response.updated, response.key, link_class='u-bridgy-log', module='background')|safe }}
+     {{ logs.maybe_link(response.updated, response.key, link_class='u-bridgy-log', module='background') }}
      {% if response.status == 'error' %}
       <span title="Error" class="glyphicon glyphicon-exclamation-sign"></span>
      {% else %}{% if response.status == 'processing' %}
@@ -334,11 +334,11 @@ WordPress.com, <a href="/">sign up here!</a>
 
    </div><div class="col-sm-3">
     {% for label, links in response.links.items() %}
-      {{ label|safe }}:
+      {{ label }}:
         {# label and links are sanitized in UserHandler.process_webmention_links #}
       <ul class="original-post-links">
         {% for link in links %}
-          <li>{{ link|safe }}</li>
+          <li>{{ link }}</li>
         {% endfor %}
       </ul>
       {% else %}
@@ -385,10 +385,10 @@ WordPress.com, <a href="/">sign up here!</a>
   <li class="row h-bridgy-publish h-bridgy-{{ publish.type_label() }}">
    <data class="p-bridgy-status" value="{{ publish.status }}" />
    <div class="col-sm-4">
-     {{ publish.pretty_page|safe }}
+     {{ publish.pretty_page }}
 
    </div><div class="col-sm-4">
-     {{ logs.maybe_link(publish.updated, publish.key, link_class='u-bridgy-log', module='default')|safe }}
+     {{ logs.maybe_link(publish.updated, publish.key, link_class='u-bridgy-log', module='default') }}
      {% if publish.status == 'failed' %}
       <span title="Error" class="glyphicon glyphicon-exclamation-sign"></span>
      {% else %}{% if publish.status == 'new' %}

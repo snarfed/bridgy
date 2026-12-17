@@ -36,11 +36,18 @@
       </a>
     {% endfor %}</td>
 
-    <td>{{ logs.maybe_link(r.updated, r.key, module='background')|safe }}</td>
+    <td>{{ logs.maybe_link(r.updated, r.key, module='background') }}</td>
 
     <td>{{ naturaltime(r.created) }}</td>
 
-    <td>{{ r.links|join('<br>')|safe }}</td>
+    <td>
+      {% for link in r.links %}
+        {{ link }}
+        {% if not loop.last %}
+          <br>
+        {% endif %}
+      {% endfor %}
+    </td>
   </tr>
   {% endfor %}
 </table>

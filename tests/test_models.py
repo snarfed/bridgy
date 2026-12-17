@@ -222,6 +222,10 @@ class ResponseTest(testutil.AppTest):
 
 class SourceTest(testutil.AppTest):
 
+  def test_button_html_str_form_extra(self):
+    with self.assertRaises(AssertionError):
+      flickr.Flickr.button_html('listen', form_extra='<b>')
+
   def test_sources_global(self):
     self.assertEqual(flickr.Flickr, models.sources['flickr'])
     self.assertEqual(tumblr.Tumblr, models.sources['tumblr'])
@@ -245,7 +249,7 @@ class SourceTest(testutil.AppTest):
     key = FakeSource.next_key()
     orig_count = FakeSource.query().count()
     self._test_create_new(
-      "Added fake (FakeSource). Refresh in a minute to see what we've found!",
+      'Added fake (FakeSource). Refresh in a minute to see what we&#39;ve found!',
       features=['listen'])
     self.assertEqual(orig_count + 1, FakeSource.query().count())
     self.assert_tasks(*[
