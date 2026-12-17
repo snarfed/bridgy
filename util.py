@@ -50,6 +50,29 @@ POLL_TASK_DATETIME_FORMAT = '%Y-%m-%d-%H-%M-%S'
 REQUEST_HEADERS_CONNEG = {'Accept': 'text/html, application/json; q=0.9, */*; q=0.8'}
 CONNEG_DOMAINS = {'rhiaro.co.uk'}
 
+# Bluesky OAuth scopes for what we read and write through granary.
+# https://atproto.com/specs/permission
+# https://github.com/snarfed/bridgy/issues/1909
+BLUESKY_LISTEN_SCOPES = (
+  'atproto',
+  # appview reads, proxied through the PDS
+  'rpc?' + '&'.join(f'lxm={lxm}' for lxm in (
+    'app.bsky.feed.getAuthorFeed',
+    'app.bsky.feed.getPostThread',
+    'app.bsky.feed.getLikes',
+    'app.bsky.feed.getRepostedBy',
+    'app.bsky.actor.getProfile',
+  )) + '&aud=did:web:api.bsky.app%23bsky_appview',
+)
+BLUESKY_PUBLISH_SCOPES = BLUESKY_LISTEN_SCOPES + (
+  'repo:app.bsky.feed.post',
+  'repo:app.bsky.feed.like',
+  'repo:app.bsky.feed.repost',
+  'repo:app.bsky.graph.follow',
+  'repo:app.bsky.graph.block',
+  'blob:*/*',
+)
+
 # Domains that don't support webmentions. Mainly just the silos.
 # Subdomains are automatically blocklisted too.
 #
@@ -468,6 +491,7 @@ def bluesky_oauth_client_metadata():
         'client_id': host_url('/oauth-client-metadata.json'),
         'client_name': 'Bridgy',
         'client_uri': host_url(),
+        'scope': ' '.join(BLUESKY_PUBLISH_SCOPES),
         'redirect_uris': [
           host_url('/bluesky/oauth/callback'),
           host_url('/bluesky/delete/finish'),

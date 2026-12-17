@@ -184,6 +184,27 @@ class OAuthStart(FlashErrors, oauth_bluesky.OAuthStart):
   def CLIENT_METADATA(self):
     return util.bluesky_oauth_client_metadata()
 
+  def redirect_url(self, state=None, **kwargs):
+    """Requests scopes for all features the source will have afterward.
+
+    Each login overwrites the auth entity's token, and scopes are per token.
+    https://github.com/snarfed/bridgy/issues/1909
+    """
+    state_obj = util.decode_oauth_state(state)
+    features = (state_obj.get('feature') or '').split(',')
+
+    source_key = state_obj.get('source') or state_obj.get('source_key')
+    if source_key and (source := ndb.Key(urlsafe=source_key).get()):
+      if state_obj.get('operation') == 'delete':
+        features = [f for f in source.features if f not in features]
+      else:
+        features += source.features
+
+    self.SCOPE = ' '.join(util.BLUESKY_PUBLISH_SCOPES if 'publish' in features
+                          else util.BLUESKY_LISTEN_SCOPES)
+    logger.info(f'Requesting scopes for features {features}')
+    return super().redirect_url(state=state, **kwargs)
+
 
 class OAuthCallback(FlashErrors, oauth_bluesky.OAuthCallback):
   ON_ERROR_REDIRECT_TO = '/'

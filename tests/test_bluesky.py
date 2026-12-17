@@ -14,11 +14,14 @@ from requests_oauth2client import (
 )
 from werkzeug.routing import RequestRedirect
 
-from bluesky import Bluesky, OAuthCallback
+from bluesky import Bluesky, OAuthCallback, OAuthStart
 from flask_app import app
 from models import DisableSource
 import util
 from . import testutil
+
+LISTEN_SCOPE = ' '.join(util.BLUESKY_LISTEN_SCOPES)
+PUBLISH_SCOPE = ' '.join(util.BLUESKY_PUBLISH_SCOPES)
 
 
 class BlueskyTest(testutil.AppTest):
@@ -189,7 +192,33 @@ class BlueskyTest(testutil.AppTest):
         'http://localhost/micropub-token/bluesky/finish',
         'http://localhost/publish/bluesky/finish',
       ],
+      'scope': 'atproto rpc?lxm=app.bsky.feed.getAuthorFeed&lxm=app.bsky.feed.getPostThread&lxm=app.bsky.feed.getLikes&lxm=app.bsky.feed.getRepostedBy&lxm=app.bsky.actor.getProfile&aud=did:web:api.bsky.app%23bsky_appview repo:app.bsky.feed.post repo:app.bsky.feed.like repo:app.bsky.feed.repost repo:app.bsky.graph.follow repo:app.bsky.graph.block blob:*/*',
     }, resp.get_json())
+
+  @mock.patch.object(oauth_bluesky.OAuthStart, 'redirect_url', autospec=True,
+                     return_value='https://bsky.social/oauth/authorize')
+  def test_oauth_start_scopes(self, mock_redirect_url):
+    self.bsky.features = ['listen', 'publish']
+    self.bsky.put()
+    source_key = self.bsky.key.urlsafe().decode()
+
+    for state, scope in (
+        ({'operation': 'add', 'feature': 'listen'}, LISTEN_SCOPE),
+        ({'operation': 'add', 'feature': 'publish'}, PUBLISH_SCOPE),
+        ({'operation': 'add', 'feature': 'listen,publish'}, PUBLISH_SCOPE),
+        # publish via the website
+        ({'source_key': source_key}, PUBLISH_SCOPE),
+        # delete one feature, keep scopes for the other
+        ({'operation': 'delete', 'feature': 'publish', 'source': source_key},
+         LISTEN_SCOPE),
+        ({'operation': 'delete', 'feature': 'listen', 'source': source_key},
+         PUBLISH_SCOPE),
+    ):
+      with self.subTest(state=state), app.test_request_context():
+        start = OAuthStart('/bluesky/oauth/callback')
+        self.assertEqual('https://bsky.social/oauth/authorize',
+                         start.redirect_url(state=util.encode_oauth_state(state)))
+        self.assertEqual(scope, mock_redirect_url.call_args.args[0].SCOPE)
 
   def test_oauth_callback_add(self):
     self.mock_get.return_value = requests_response('')
