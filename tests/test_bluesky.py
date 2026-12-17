@@ -176,22 +176,19 @@ class BlueskyTest(testutil.AppTest):
   def test_bluesky_client_metadata(self):
     resp = app.test_client().get('/oauth-client-metadata.json')
     self.assertEqual(200, resp.status_code)
+    # the template's auth fields depend on whether there's a
+    # bluesky_oauth_private_jwk file
     self.assert_equals({
-      'application_type': 'web',
+      **oauth_bluesky.CLIENT_METADATA_TEMPLATE,
       'client_id': 'http://localhost/oauth-client-metadata.json',
       'client_name': 'Bridgy',
       'client_uri': 'http://localhost/',
-      'dpop_bound_access_tokens': True,
-      'grant_types': ['authorization_code', 'refresh_token'],
       'redirect_uris': [
         'http://localhost/bluesky/oauth/callback',
         'http://localhost/bluesky/delete/finish',
         'http://localhost/micropub-token/bluesky/finish',
         'http://localhost/publish/bluesky/finish',
       ],
-      'response_types': ['code'],
-      'scope': 'atproto',
-      'token_endpoint_auth_method': 'none',
     }, resp.get_json())
 
   def test_oauth_callback_add(self):
