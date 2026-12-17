@@ -193,23 +193,20 @@ WordPress.com, <a href="/">sign up here!</a>
 <span id="publishing-label" class="big">
   Ready to publish.
 </span>
+{# No Micropub for Bluesky until we generate our own tokens for OAuth users.
+   https://github.com/snarfed/bridgy/issues/2042 #}
+{% if source.SHORT_NAME != 'bluesky' %}
 <form method="post" action="/micropub-token/{{ source.SHORT_NAME }}/start">
   <input name="key" type="hidden" value="{{ source.key.urlsafe().decode() }}" />
   <input name="state" type="hidden" value="{{ source.key.urlsafe().decode() }}" />
   {% if source.SHORT_NAME == 'mastodon' %}
     <input name="instance" type="hidden" value="{{ source.instance() }}" />
   {% endif %}
-  {% if source.SHORT_NAME == 'bluesky' %}
-    <input name="handle" type="hidden" value="{{ source.username }}" />
-  {% endif %}
-
-  {# TODO: Micropub tokens for Bluesky OAuth, https://github.com/snarfed/bridgy/issues/2042 #}
-  {% if source.auth_entity.get().password %}
   <button id="micropub-token-button" type="submit" class="btn btn-default"
      title="Shows your Micropub access token"
      >Get token</button>
-  {% endif %}
 </form>
+{% endif %}
 <form method="post" action="/delete/start">
   <input name="key" type="hidden" value="{{ source.key.urlsafe().decode() }}" />
   <input name="feature" type="hidden" value="publish" />

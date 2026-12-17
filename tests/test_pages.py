@@ -509,9 +509,10 @@ class PagesTest(testutil.AppTest):
     Bluesky(id='did:plc:alice', username='alice.com',
             auth_entity=auth_entity.key, features=['publish']).put()
 
+    # no Micropub for Bluesky yet, https://github.com/snarfed/bridgy/issues/2042
     resp = self.client.get('/bluesky/did:plc:alice')
     self.assertEqual(200, resp.status_code)
-    self.assertIn('Get token', resp.get_data(as_text=True))
+    self.assertNotIn('Get token', resp.get_data(as_text=True))
 
   def test_bluesky_user_page_dpop_token(self):
     auth_entity = oauth_bluesky.BlueskyAuth(
