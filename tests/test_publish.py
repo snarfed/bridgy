@@ -727,6 +727,15 @@ f"""<div class="h-entry"><p class="e-content">
     self.assertEqual('preview', publish.type)
     self.assertEqual(html + self.backlink, publish.html)
 
+  def test_preview_escapes_text(self):
+    self.mock_get.return_value = self._get_response(
+      'http://foo.com/bar', self.post_html % 'foo &lt;script&gt;')
+    resp = self.get_response(preview=True)
+    self.assertEqual(200, resp.status_code)
+    body = resp.get_data(as_text=True)
+    self.assertIn('will preview of foo &lt;script&gt;', body)
+    self.assertNotIn('<script>', body)
+
   def test_bridgy_omit_link_query_param(self):
     self.mock_get.return_value = self._get_response('http://foo.com/bar', self.post_html % 'foo')
     resp = self.assert_created('foo', params={'bridgy_omit_link': 'True'})

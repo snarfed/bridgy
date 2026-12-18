@@ -274,7 +274,7 @@ class PublishBase(webmention.Webmention):
                           ('400', '403', '404', '406', '422', '502', '503', '504'))
 
     if not self.entity.published:  # tried all the items
-      msg = 'No content or <a href="http://microformats.org/wiki/h-entry">h-entry</a> found. <a href="https://indiewebify.me/#validate-h-entry">Check your microformats?</a>'
+      msg = Markup('No content or <a href="http://microformats.org/wiki/h-entry">h-entry</a> found. <a href="https://indiewebify.me/#validate-h-entry">Check your microformats?</a>')
       return self.error(msg, html=msg, data=mf2)
 
     # write results to datastore, but don't overwrite a previous publish with a
@@ -302,7 +302,8 @@ class PublishBase(webmention.Webmention):
 
     sources = source_cls.query().filter(source_cls.domains == domain).fetch(100)
     if not sources:
-      msg = f'Could not find <b>{source_cls.GR_CLASS.NAME}</b> account for <b>{domain}</b>. Check that your {source_cls.GR_CLASS.NAME} profile has {domain} in its <em>web site</em> or <em>link</em> field, then try signing up again.'
+      msg = Markup('Could not find <b>{silo}</b> account for <b>{domain}</b>. Check that your {silo} profile has {domain} in its <em>web site</em> or <em>link</em> field, then try signing up again.').format(
+        silo=source_cls.GR_CLASS.NAME, domain=domain)
       return self.error(msg, html=msg)
 
     current_url = ''
@@ -373,7 +374,7 @@ class PublishBase(webmention.Webmention):
       return gr_source.creation_result(
         abort=False,
         error_plain=f'Could not find content in {self.fetched.url}',
-        error_html=f'Could not find <a href="http://microformats.org/">content</a> in {self.fetched.url}')
+        error_html=Markup('Could not find <a href="http://microformats.org/">content</a> in {}').format(self.fetched.url))
 
     self.preprocess(obj)
 
@@ -402,9 +403,8 @@ class PublishBase(webmention.Webmention):
         self.entity.published['url'] = obj.get('url')
       self.entity.type = self.entity.published.get('type') or models.get_type(obj)
 
-      ret = json_dumps(self.entity.published, indent=2)
-      logger.info(f'Returning {ret}')
-      return gr_source.creation_result(ret)
+      logger.info(f'Returning {json_dumps(self.entity.published, indent=2)}')
+      return gr_source.creation_result(self.entity.published)
 
   def delete(self, source_url):
     """Attempts to delete or preview delete a published post.
@@ -599,7 +599,7 @@ class PublishBase(webmention.Webmention):
       **state,
     }
     logger.info(f'Rendering preview with template vars {pprint.pformat(vars)}')
-    return gr_source.creation_result(util.render_template('preview.html', **vars))
+    return gr_source.creation_result(Markup(util.render_template('preview.html', **vars)))
 
 
 class Preview(PublishBase):
@@ -612,12 +612,13 @@ class Preview(PublishBase):
       result = self._run()
       return result.content if result and result.content else r'¯\_(ツ)_/¯'
     except HTTPException as e:
-      return e.description, e.code
+      return escape(e.description), e.code
 
   def authorize(self):
     from_source = util.load_source()
     if from_source.key != self.source.key:
-      msg = f'Try publishing that page from <a href="{escape(self.source.bridgy_path())}">{escape(self.source.label())}</a> instead.'
+      msg = Markup('Try publishing that page from <a href="{path}">{label}</a> instead.').format(
+        path=self.source.bridgy_path(), label=self.source.label())
       self.error(msg, html=msg)
       return False
 
@@ -665,7 +666,7 @@ class Send(PublishBase):
           self.entity.published.get('url')))
         granary_message = self.entity.published.get('granary_message')
         if granary_message:
-          flash(Markup(granary_message))
+          flash(granary_message)
       # otherwise error() added an error message
 
     return redirect(source.bridgy_url())
@@ -680,7 +681,7 @@ class Send(PublishBase):
     return self.state['include_link']
 
   def error(self, error, html=None, **kwargs):
-    flash(Markup(html) if html else util.linkify(error))
+    flash(html or util.linkify(error))
     return super().error(error, html=html, http_response=False, **kwargs)
 
 
@@ -709,7 +710,7 @@ class Webmention(PublishBase):
   def dispatch_request(self):
     result = self._run()
     if result:
-      return result.content, 201, {
+      return json_dumps(result.content, indent=2), 201, {
         'Content-Type': 'application/json',
         'Location': self.entity.published['url'],
       }

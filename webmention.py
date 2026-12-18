@@ -9,6 +9,7 @@ import logging
 from flask import jsonify, request
 from flask.views import View
 from google.cloud import error_reporting
+from markupsafe import Markup
 from webutil.util import json_dumps, json_loads
 from webutil import flask_util
 import werkzeug.exceptions
@@ -108,12 +109,12 @@ class Webmention(View):
     logger.debug(f'Parsed microformats2: {json_dumps(mf2, indent=2)}')
     items = mf2.get('items', [])
     if require_mf2 and (not items or not items[0]):
-      self.error('No microformats2 data found in ' + resp.url, data=mf2, html=f"""
+      self.error('No microformats2 data found in ' + resp.url, data=mf2, html=Markup("""
 No <a href="http://microformats.org/get-started">microformats</a> or
 <a href="http://microformats.org/wiki/microformats2">microformats2</a> found in
-<a href="{resp.url}">{util.pretty_link(resp.url)}</a>! See <a href="http://indiewebify.me/">indiewebify.me</a>
+<a href="{url}">{link}</a>! See <a href="http://indiewebify.me/">indiewebify.me</a>
 for details (skip to level 2, <em>Publishing on the IndieWeb</em>).
-""")
+""").format(url=resp.url, link=util.pretty_link(resp.url)))
 
     return resp, mf2
 
@@ -123,7 +124,7 @@ for details (skip to level 2, <em>Publishing on the IndieWeb</em>).
 
     Args:
       error (str): human-readable error message
-      html (str): HTML human-readable error message
+      html (markupsafe.Markup): HTML human-readable error message
       status (int): HTTP response status code
       data (dict): mf2 data parsed from source page
       log_exception (bool): whether to include a stack trace in the log msg
