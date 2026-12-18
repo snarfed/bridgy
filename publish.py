@@ -632,7 +632,7 @@ class Preview(PublishBase):
 
   def error(self, error, html=None, status=400, **kwargs):
     super().error(error, html=html, http_response=False, **kwargs)
-    flask_util.error(html or util.linkify(escape(error)), status=status)
+    flask_util.error(html or util.linkify(error), status=status)
 
 
 class Send(PublishBase):
@@ -680,7 +680,7 @@ class Send(PublishBase):
     return self.state['include_link']
 
   def error(self, error, html=None, **kwargs):
-    flash(Markup(html or util.linkify(escape(error))))
+    flash(Markup(html) if html else util.linkify(error))
     return super().error(error, html=html, http_response=False, **kwargs)
 
 

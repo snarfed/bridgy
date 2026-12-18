@@ -5,7 +5,7 @@ import logging
 from flask import request
 from granary import mastodon as gr_mastodon
 from granary import source as gr_source
-from markupsafe import escape, Markup
+from markupsafe import Markup
 from oauth_dropins import mastodon as oauth_mastodon
 from webutil.flask_util import flash, FlashErrors
 from webutil.util import json_dumps, json_loads
@@ -168,7 +168,7 @@ class Start(StartBase):
       return starter.redirect_url(*args, instance=request.form['instance'], **kwargs)
     except (ValueError, requests.HTTPError) as e:
       logger.warning('Bad Mastodon instance', exc_info=True)
-      flash(Markup(util.linkify(escape(str(e)), pretty=True)))
+      flash(util.linkify(str(e), pretty=True))
       util.redirect(request.path)
 
 

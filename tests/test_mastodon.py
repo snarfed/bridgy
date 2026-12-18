@@ -32,14 +32,14 @@ class MastodonTest(testutil.AppTest):
     self.m = Mastodon.new(auth_entity=self.auth_entity)
 
   @patch.object(oauth_mastodon.Start, 'redirect_url',
-                side_effect=ValueError('Bad <b> http://foo.com/x'))
+                side_effect=ValueError('Bad <b> http://foo.com/x?a=1&b=2'))
   def test_start_bad_instance_escapes_error(self, _):
     resp = self.client.post('/mastodon/start', data={
       'instance': 'foo.com',
       'feature': 'listen',
     })
     self.assertEqual(302, resp.status_code)
-    self.assertEqual(['Bad &lt;b&gt; <a href="http://foo.com/x">foo.com/x</a>'],
+    self.assertEqual(['Bad &lt;b&gt; <a href="http://foo.com/x?a=1&amp;b=2">foo.com/x?a=1&amp;b=2</a>'],
                      get_flashed_messages())
 
   def test_new(self):

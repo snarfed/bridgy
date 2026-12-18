@@ -11,7 +11,7 @@ from google.cloud import ndb
 import google.protobuf.message
 from granary import microformats2
 from granary import source as gr_source
-from markupsafe import escape, Markup
+from markupsafe import Markup
 from oauth_dropins import (
   flickr as oauth_flickr,
   github as oauth_github,
@@ -238,7 +238,7 @@ class MastodonStart(mastodon.StartBase):
       return super().dispatch_request()
     except (ValueError, requests.HTTPError) as e:
       logger.warning('Bad Mastodon instance', exc_info=True)
-      flash(Markup(util.linkify(escape(str(e)), pretty=True)))
+      flash(util.linkify(str(e), pretty=True))
       redirect(source.bridgy_path())
 
 
