@@ -36,11 +36,14 @@ root directory:
 .. code:: sh
 
    gcloud config set project brid-gy
-   python3 -m venv local
-   source local/bin/activate
+   python -m venv .venv
+   source .venv/bin/activate
    pip install -r requirements.txt
    # needed to serve static files locally
    ln -s local/lib/python3*/site-packages/oauth_dropins/static oauth_dropins_static
+
+You can also use ``uv`` instead of ``pip``, but if you do, pass it
+``--no-sources``.
 
 Now, you can fire up the gcloud emulator and run the tests:
 
@@ -130,161 +133,6 @@ to OTHER_DOMAINS in util.py and set ``host_url`` in ``tasks.py`` to your
 base app url (eg ``app-dot-YOUR-APP-NAME.wn.r.appspot.com``). Finally,
 deploy (after testing) with
 ``gcloud -q beta app deploy --no-cache --project YOUR-APP-NAME *.yaml``
-
-To work on the browser extension:
-
-.. code:: sh
-
-   cd browser-extension
-   npm install
-   npm run test
-
-To run just one test:
-
-.. code:: sh
-
-   npm run test -- -t 'part of test name'
-
-Browser extension: logs in the JavaScript console
--------------------------------------------------
-
-If you’re working on the browser extension, or `you’re sending in a bug
-report for it, <https://github.com/snarfed/bridgy/issues>`__, its
-JavaScript console logs are invaluable for debugging. Here’s how to get
-them in Firefox:
-
-1. Open ``about:debugging``
-2. Click *This Firefox* on the left
-3. Scroll down to Bridgy
-4. Click *Inspect*
-5. Click on the *Console* tab
-
-Here’s how to send them in with a bug report: 1. Right click, *Export
-Visible Messages To*, *File*, save the file. 2. Email the file to bridgy
-@ ryanb.org. *Do not* post or attach it to a GitHub issue, or anywhere
-else public, because it contains sensitive tokens and cookies.
-
-Browser extension: release
---------------------------
-
-Here’s how to cut a new release of the browser extension and publish it
-`to
-addons.mozilla.org <https://addons.mozilla.org/en-US/firefox/addon/bridgy/>`__:
-
-1. ``ln -fs manifest.firefox.json manifest.json``
-
-2. Load the extension in Firefox (``about:debugging``). Check that it
-   works.
-
-3. Bump the version in ``browser-extension/manifest.json``.
-
-4. Update the Changelog in the README.md section below this one.
-
-5. Build and sign the artifact:
-   ``sh  cd browser-extension/  npm test  ./node_modules/web-ext/bin/web-ext.js build``
-
-6. Submit it to AMO. \`sh # get API secret from Ryan if you don’t have
-   it ./node_modules/web-ext/bin/web-ext.js sign –api-key
-   user:14645521:476 –api-secret …
-
-   # If this succeeds, it will say: … Your add-on has been submitted for
-   review. It passed validation but could not be automatically signed
-   because this is a listed add-on. FAIL … \``\` It’s usually
-   auto-approved within minutes. `Check the public listing
-   here. <https://addons.mozilla.org/en-US/firefox/addon/bridgy/>`__
-
-Here’s how to publish it `to the Chrome Web
-Store <https://chrome.google.com/webstore/detail/bridgy/lcpeamdhminbbjdfjbpmhgjgliaknflj>`__:
-
-1.  ``ln -fs manifest.chrome.json manifest.json``
-2.  Load the extension in Chrome (``chrome://extensions/``, Developer
-    mode on). Check that it works.
-3.  Build and sign the artifact:
-    ``sh  cd browser-extension/  npm test  ./node_modules/web-ext/bin/web-ext.js build``
-4.  `Open the
-    console. <https://chrome.google.com/webstore/devconsole/>`__
-5.  Open the Bridgy item.
-6.  Choose *Package* on the left.
-7.  Click the *Upload new package* button.
-8.  Upload the new version’s zip file from
-    ``browser-extension/web-ext-artifacts/``.
-9.  Update the Changelog in the *Description* box. Leave the rest
-    unchanged.
-10. Click *Save draft*, then *Submit for review*.
-
-Browser extension: Changelog
-----------------------------
-
-0.7.0, 2024-01-03
-
-- Remove Instgram. Their anti-bot defenses have led them to suspend a
-  couple people’s accounts for using this extension, so we’re disabling
-  it out of an abundance of caution. Sorry for the bad news.
-
-0.6.1, 2022-09-18
-
-- Don’t open silo login pages if they’re not logged in. This ran at
-  extension startup time, which was mostly harmless in manifest v2 since
-  the background page was persistent stayed loaded, but in manifest v3
-  it’s a service worker or non-persistent background page, which gets
-  unloaded and then reloaded every 5m.
-
-0.6.0, 2022-09-17
-
-- Migrate Chrome (`but not
-  Firefox <https://blog.mozilla.org/addons/2022/05/18/manifest-v3-in-firefox-recap-next-steps/>`__)
-  `from Manifest v2 to
-  v3 <https://developer.chrome.com/docs/extensions/mv3/intro/mv3-migration/#man-sw>`__.
-
-0.5, 2022-07-21
-
-- Update Instagram scraping.
-
-0.4, 2022-01-30
-
-- Fix Instagram comments. Add extra client side API fetch, forward to
-  new Bridgy endpoint.
-- Expand error messages in options UI.
-
-0.3.5, 2021-03-04
-
-- Dynamically adjust polling frequency per silo based on how often we’re
-  seeing new comments and reactions, how recent the last successful
-  webmention was, etc.
-
-0.3.4, 2021-02-22
-
-- Allow individually enabling or disabling Instagram and Facebook.
-
-0.3.3, 2021-02-20
-
-- Only override requests from the browser extension, not all requests to
-  the silos’ domains.
-
-0.3.2, 2021-02-18
-
-- Fix compatibility with Facebook Container Tabs.
-
-0.3.1, 2021-02-17
-
-- Add Facebook support!
-
-0.2.1, 2021-01-09
-
-- Add more details to extensions option page: Instagram login, Bridgy
-  IndieAuth registration, etc.
-- Support Firefox’s Facebook Container Tabs addon.
-
-0.2, 2021-01-03
-
-- Add IndieAuth login on https://brid.gy/ and token handling.
-- Add extension settings page with status info and buttons to login
-  again and poll now.
-- Better error handling.
-
-0.1.5, 2020-12-25
-
-- Initial beta release!
 
 Adding a new silo
 -----------------

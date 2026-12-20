@@ -84,7 +84,6 @@ service.</a>
 <li><a href="#appspot">What are all these brid.gy links in the comments that Bridgy sends to my site?</a></li>
 <li><a href="#source-urls">What's the format for Bridgy's webmention source URLs?</a></li>
 <li><a href="#browser-extension">What happened to the browser extension?</a></li>
-<li><a href="#facebook-profile-pictures">Where are the profile pictures for Facebook comments and likes?</a></li>
 <li><a href="#duplicates">Why did I get multiple duplicate copies of the same response?</a></li>
 <li><a href="#opt-out">Can I opt out?</a></li>
 
@@ -732,12 +731,6 @@ so that recipients can fetch and parse them.
 <p>Facebook and Instagram were thorns in Bridgy's side for decades, as they both gradually locked down parts of their APIs that Bridgy needed. Facebook also had strong anti-scraping countermeasures, so we were <a href="#rip-facebook">forced to shut it down entirely</a>, but we <a href="https://github.com/snarfed/bridgy/issues/603">managed to scrape Instagram</a> enough to keep it limping along. <a href="https://github.com/snarfed/bridgy/issues/665">They recently stepped up their countermeasures too</a>, though, and we couldn't keep up.
 </p>
 <p>Fortunately, you can log into their sites legitimately, in your own browser, so while we supported it, the browser extension let you send your own data from those silos to Bridgy.
-</p>
-</li>
-
-<li id="facebook-profile-pictures" class="question">Where are the profile pictures for Facebook comments and likes?</li>
-<li class="answer">
-<p>We scrape Facebook via <a href="https://mbasic.facebook.com/">mbasic.facebook.com</a> (details above), which is imperfect in a number of ways. Notably, it doesn't show profile pictures on comments or likes, so we can't easily include those in the webmentions we send to your site.
 </p>
 </li>
 
