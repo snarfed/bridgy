@@ -1221,7 +1221,7 @@ foo<br /> <blockquote>bar</blockquote>
         Homebrew Website Club</a>
       is <em>tonight</em>!
       <img class="shadow" src="/pour_over_coffee_stand.jpg" /></p>
-      <time class="dt-start">6:30pm PST</time> at
+      <time>6:30pm PST</time> at
 
       <a href="https://wiki.mozilla.org/SF">Mozilla SF</a> and
       <a href="https://twitter.com/esripdx">Esri Portland</a>.<br />Join us!
