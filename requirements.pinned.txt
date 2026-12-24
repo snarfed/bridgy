@@ -5,6 +5,7 @@ bases==0.3.0
 beautifulsoup4==4.15.0
 binapy==0.8.0
 blinker==1.9.0
+brevity==0.2.18
 cachetools==7.2.0
 cbor2==6.1.4
 certifi==2026.10.19
