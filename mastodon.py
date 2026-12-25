@@ -43,7 +43,7 @@ class StartBase(oauth_mastodon.Start):
     '/mastodon/delete/finish',
   )
   # https://github.com/snarfed/bridgy/issues/1344
-  EXPIRE_APPS_BEFORE = datetime(2022, 9, 26)
+  EXPIRE_APPS_BEFORE = datetime(2026, 12, 25, 18, 1)  # UTC
 
   def app_name(self):
     return 'Bridgy'
