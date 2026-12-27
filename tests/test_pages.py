@@ -57,6 +57,15 @@ class PagesTest(testutil.AppTest):
     resp = self.client.get('/')
     self.assertEqual(200, resp.status_code)
 
+  def test_no_cache_logged_in(self):
+    resp = self.client.get('/')
+    self.assertEqual('public, max-age=86400', resp.headers['Cache-Control'])
+    self.assertEqual('Cookie', resp.headers['Vary'])
+
+    self.client.set_cookie('logins', '/fake/123?alice')
+    resp = self.client.get('/')
+    self.assertEqual('no-store', resp.headers['Cache-Control'])
+
   def test_templates_have_no_inline_js(self):
     # inline event handlers, inline <script>s, and javascript: URLs would all
     # need 'unsafe-inline' in our Content-Security-Policy
