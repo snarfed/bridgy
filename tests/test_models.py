@@ -73,6 +73,26 @@ class ResponseTest(testutil.AppTest):
     self.assert_equals(['http://or/ig', 'http://target1/post/url'], final.unsent)
     self.assert_task('propagate', response_key=response)
 
+  def test_get_or_save_restart_existing_synd_url_already_sent(self):
+    source = self.sources[0]
+    response = self.responses[0]
+    response.status = 'complete'
+    response.unsent = []
+    response.sent = ['http://target1/post/url', 'http://or/ig']
+    response.skipped = ['http://skipped/1']
+    response.put()
+
+    SyndicatedPost(parent=source.key, original='http://or/ig',
+                   syndication=source.canonicalize_url(self.activities[0]['url'])
+                   ).put()
+
+    final = response.get_or_save(source, restart=True)
+    self.assertEqual('new', final.status)
+    self.assertEqual(['http://skipped/1'], final.unsent)
+    self.assertEqual(['http://target1/post/url', 'http://or/ig'], final.sent)
+    self.assertEqual([], final.skipped)
+    self.assert_task('propagate', response_key=response)
+
   def test_get_or_save_restart_no_activity_urls(self):
     # no activity URLs. should skip SyndicatedPost query.
     response = self.responses[0]

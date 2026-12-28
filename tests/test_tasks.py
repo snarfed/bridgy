@@ -1525,10 +1525,31 @@ class DiscoverTest(TaskTest):
       if resp.key.id() == self.activities[1]['id']:
         continue
       self.assert_equals('new', resp.status)
-      self.assert_equals(['http://target1/post/url', 'http://target/2'],
-                         resp.unsent, resp.key)
+      if resp.key == resps[0].key:
+        self.assert_equals(['http://target1/post/url'], resp.unsent)
+        self.assert_equals(['http://target/2'], resp.sent)
+      else:
+        self.assert_equals(['http://target1/post/url', 'http://target/2'],
+                           resp.unsent, resp.key)
     self.assert_tasks(*[
       {'queue': 'propagate', 'response_key': resp} for resp in resps])
+
+  def test_existing_all_sent(self):
+    """We shouldn't resend webmentions that we've already sent successfully."""
+    FakeGrSource.activities = [self.activities[1]]
+
+    resps = self.responses[4:8]
+    for resp in resps:
+      resp.status = 'complete'
+      resp.unsent = []
+      resp.sent = ['http://target1/post/url']
+      resp.put()
+
+    self.discover()
+
+    for resp in resps:
+      self.assert_entities_equal(resp, resp.key.get(), ignore=['updated'])
+    self.assert_tasks()
 
   def test_reply(self):
     """If the activity is a reply, we should also enqueue the in-reply-to post."""

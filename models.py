@@ -963,12 +963,26 @@ class Webmentions(StringIdModel):
     entity.put()
     return entity
 
-  def restart(self):
-    """Moves status and targets to 'new' and adds a propagate task."""
+  def restart(self, resend=True):
+    """Moves status and targets to 'new' and adds a propagate task.
+
+    Args:
+      resend (bool): whether to resend to targets in :attr:`sent`. If False, and
+        there are no other targets, this is a no-op.
+    """
+    unsent = util.dedupe_urls(self.unsent + (self.sent if resend else []) +
+                              self.error + self.failed + self.skipped)
+    if resend:
+      self.sent = []
+    else:
+      unsent = [url for url in unsent if url not in self.sent]
+      if not unsent:
+        logger.info(f'Already sent all targets, not restarting {self.label()}')
+        return
+
     self.status = 'new'
-    self.unsent = util.dedupe_urls(self.unsent + self.sent + self.error +
-                                   self.failed + self.skipped)
-    self.sent = self.error = self.failed = self.skipped = []
+    self.unsent = unsent
+    self.error = self.failed = self.skipped = []
 
     # clear any cached webmention endpoints
     with util.webmention_endpoint_cache_lock:
@@ -1023,10 +1037,11 @@ class Response(Webmentions):
   def get_or_save(self, source, restart=False):
     resp = super().get_or_save()
 
-    if (self.type != resp.type or
-        as1.activity_changed(json_loads(resp.response_json),
-                             json_loads(self.response_json),
-                             log=True)):
+    changed = (self.type != resp.type or
+               as1.activity_changed(json_loads(resp.response_json),
+                                    json_loads(self.response_json),
+                                    log=True))
+    if changed:
       logger.info(f'Response changed! Re-propagating. Original: {resp}')
 
       # merge response_json
@@ -1041,7 +1056,7 @@ class Response(Webmentions):
       return resp
 
     resp.merge_activities(self)
-    resp.restart(source)
+    resp.restart(source, resend=changed)
     return resp
 
   def merge_activities(self, other):
@@ -1064,8 +1079,13 @@ class Response(Webmentions):
       {url: i for i, url in enumerate(urls_to_full_activities.keys())})
     self.activities_json = list(urls_to_full_activities.values())
 
-  def restart(self, source=None):
-    """Moves status and targets to 'new' and adds a propagate task."""
+  def restart(self, source=None, resend=True):
+    """Moves status and targets to 'new' and adds a propagate task.
+
+    Args:
+      source (Source): optional, defaults to fetching :attr:`source`
+      resend (bool): see :meth:`Webmentions.restart`
+    """
     # add original posts with syndication URLs
     # TODO: unify with Poll.repropagate_old_responses()
     if not source:
@@ -1085,7 +1105,7 @@ class Response(Webmentions):
                       SyndicatedPost.query(SyndicatedPost.syndication.IN(synd_urls))
                       if synd.original]
 
-    return super().restart()
+    return super().restart(resend=resend)
 
 
 class BlogPost(Webmentions):
