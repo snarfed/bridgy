@@ -8,7 +8,7 @@ from flask.views import View
 from google.cloud import ndb
 from oauth_dropins import views as oauth_views
 from webutil import appengine_info
-from webutil.testutil import requests_response
+from webutil.testutil import NOW, requests_response
 from webutil.util import json_dumps, json_loads
 import requests
 from werkzeug.exceptions import BadRequest
@@ -328,6 +328,14 @@ class UtilTest(testutil.AppTest):
     eta = int(util.to_utc_timestamp(util.now())) + 123
     util.add_task('foo', eta_seconds=eta, x='y', z=None)
     self.assert_task('foo', eta_seconds=123, x='y')
+
+  def test_add_propagate_tasks_delay(self):
+    for fn, entity in ((util.add_propagate_task, self.responses[0]),
+                       (util.add_propagate_blogpost_task, self.blogposts[0])):
+      with self.subTest(fn=fn):
+        fn(entity)
+        task = self.mock_create_task.call_args.args[0].task
+        self.assertEqual(NOW + util.PROPAGATE_TASK_DELAY, task.schedule_time)
 
   def test_host_url(self):
     with app.test_request_context():

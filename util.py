@@ -46,6 +46,11 @@ LOCAL_HOSTS = {'localhost', '127.0.0.1'}
 # the Cloud Tasks client doesn't retry create_task by default
 CREATE_TASK_RETRY = Retry(timeout=30)
 
+# Webmentions.get_or_save adds propagate tasks inside its transaction, so wait for it
+# to commit. otherwise, the task may see the old entity, already complete, and drop
+# itself.
+PROPAGATE_TASK_DELAY = timedelta(seconds=5)
+
 POLL_TASK_DATETIME_FORMAT = '%Y-%m-%d-%H-%M-%S'
 
 # Only send Accept header to rhiaro.co.uk right now because it needs it, but
@@ -161,12 +166,16 @@ def add_poll_task(source, now=False):
 
 def add_propagate_task(entity):
   """Adds a propagate task for the given response entity."""
-  add_task('propagate', response_key=entity.key.urlsafe().decode())
+  eta_seconds = int(util.to_utc_timestamp(util.now() + PROPAGATE_TASK_DELAY))
+  add_task('propagate', eta_seconds=eta_seconds,
+           response_key=entity.key.urlsafe().decode())
 
 
 def add_propagate_blogpost_task(entity):
   """Adds a propagate-blogpost task for the given response entity."""
-  add_task('propagate-blogpost', key=entity.key.urlsafe().decode())
+  eta_seconds = int(util.to_utc_timestamp(util.now() + PROPAGATE_TASK_DELAY))
+  add_task('propagate-blogpost', eta_seconds=eta_seconds,
+           key=entity.key.urlsafe().decode())
 
 
 def add_discover_task(source, post_id, type=None):
