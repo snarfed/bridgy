@@ -425,6 +425,8 @@ def retry():
       entity.unsent += original_post_discovery.targets_for_response(
         json_loads(entity.response_json), originals=originals, mentions=mentions)
 
+  # TODO: do this on a fresh copy in a transaction. if a poll added a target since we
+  # loaded this response, we'll overwrite and lose it. unlikely; short window.
   entity.restart()
   flash('Retrying. Refresh in a minute to see the results!')
   return redirect(request.values.get('redirect_to') or source.bridgy_url())

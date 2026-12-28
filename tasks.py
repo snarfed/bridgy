@@ -458,6 +458,9 @@ class Poll(View):
 
       if new_orig_urls:
         # re-open a previously 'complete' propagate task
+        #
+        # TODO: do this on a fresh copy in a transaction. if a poll added a target
+        # since we loaded this response, we'll overwrite and lose it. unlikely.
         response.status = 'new'
         response.unsent.extend(list(new_orig_urls))
         response.put()

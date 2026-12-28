@@ -1068,6 +1068,8 @@ class Response(Webmentions):
     elif resp is self or not restart:  # ie it already existed
       return resp
 
+    # TODO: do this on a fresh copy in a transaction. if a poll added a target since
+    # we loaded this response, we'll overwrite and lose it. unlikely; short window.
     resp.merge_activities(self)
     resp.restart(source, resend=changed)
     return resp
