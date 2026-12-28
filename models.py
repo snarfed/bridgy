@@ -329,7 +329,8 @@ class Source(StringIdModel, metaclass=SourceMeta):
     if not source.updates:
       return source
 
-    to_log = {k: v for k, v in source.updates.items() if not k.endswith('_json')}
+    to_log = {k: v for k, v in source.updates.items()
+              if not k.endswith('_json') and k != 'blocked_ids'}
     logger.info(f'Updating {source.label()} {source.bridgy_path()} : {to_log!r}')
 
     @ndb.transactional()
@@ -862,7 +863,11 @@ class Source(StringIdModel, metaclass=SourceMeta):
     return self.bridgy_path() in util.VOLUME_USER_PATHS
 
   def load_blocklist(self):
-    """Fetches this user's blocklist, if supported, and stores it in the entity."""
+    """Fetches this user's blocklist, if supported.
+
+    Doesn't write to the datastore. Stores the blocklist in :attr:`blocked_ids` and
+    in :attr:`updates`, which must already be a dict, for :meth:`put_updates`.
+    """
     if not self.HAS_BLOCKS:
       return
 
@@ -872,7 +877,7 @@ class Source(StringIdModel, metaclass=SourceMeta):
       ids = e.partial or []
 
     self.blocked_ids = ids[:BLOCKLIST_MAX_IDS]
-    self.put()
+    self.updates['blocked_ids'] = self.blocked_ids
 
   def is_blocked(self, obj):
     """Returns True if an object's author is being blocked.

@@ -815,16 +815,22 @@ class SourceTest(testutil.AppTest):
     FakeGrSource.blocklist_ids = [1, 2, 3]
 
     source = FakeSource(id='x')
+    source.put()
+    source.updates = {'last_activity_id': '3'}
     source.load_blocklist()
     self.assertEqual([1, 2], source.blocked_ids)
+    self.assertEqual({'last_activity_id': '3', 'blocked_ids': [1, 2]}, source.updates)
+    self.assertIsNone(source.key.get(use_cache=False).blocked_ids)
 
   def test_load_blocklist_rate_limited(self):
     source = FakeSource(id='x')
+    source.updates = {}
     self.start_patch(source.gr_source, 'get_blocklist_ids',
                      side_effect=gr_source.RateLimited(partial=[4, 5]))
 
     source.load_blocklist()
     self.assertEqual([4, 5], source.blocked_ids)
+    self.assertEqual({'blocked_ids': [4, 5]}, source.updates)
 
   def test_is_blocked(self):
     source = Source(id='x')

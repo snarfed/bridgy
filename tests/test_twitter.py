@@ -169,7 +169,8 @@ class TwitterTest(testutil.AppTest):
     api_url = gr_twitter.API_BASE + gr_twitter.API_BLOCK_IDS % '2'
     self.expect_urlopen(api_url, status=429)
 
-
+    self.tw.updates = {}
     self.tw.load_blocklist()
     self.assert_equals(['1', '2'], self.tw.blocked_ids)
+    self.assert_equals({'blocked_ids': ['1', '2']}, self.tw.updates)
 

@@ -1454,6 +1454,12 @@ class PollTest(TaskTest):
       poll_task,
     )
 
+  def test_stores_blocklist(self):
+    FakeGrSource.blocklist_ids = ['1', '2']
+    self.post_task()
+    source = self.sources[0].key.get(use_cache=False)
+    self.assertEqual(['1', '2'], source.blocked_ids)
+
   def test_opt_out(self):
     """Responses from opted out users should be ignored."""
     self.activities[0]['object']['replies']['items'][0]['author'] = {

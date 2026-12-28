@@ -147,7 +147,7 @@ class Mastodon(models.Source):
         # https://console.cloud.google.com/errors/CMfA_KfIld6Q2AE
         logger.info("Couldn't fetch block list due to missing OAuth scope")
         self.blocked_ids = []
-        self.put()
+        self.updates['blocked_ids'] = []
       else:
         raise
 
