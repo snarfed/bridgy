@@ -180,6 +180,10 @@ class Poll(View):
       if greater:
         last_activity_id = id
 
+    self.backfeed(source, responses, activities=activities)
+
+    # only store these after backfeed succeeds. if it fails, we need the retry to
+    # fetch the same activities and responses again
     if last_activity_id and last_activity_id != source.last_activity_id:
       source.updates['last_activity_id'] = last_activity_id
 
@@ -188,8 +192,6 @@ class Poll(View):
     # format, e.g. 'PREFIX ACTIVITY_ID'!)
     source.updates['last_activities_cache_json'] = json_dumps(
       {k: v for k, v in cache.items() if k.split()[-1] in silo_activity_ids})
-
-    self.backfeed(source, responses, activities=activities)
 
     source.updates.update({'last_polled': source.last_poll_attempt,
                            'poll_status': 'ok'})

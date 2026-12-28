@@ -11,6 +11,7 @@ from unittest.mock import patch
 import urllib.request, urllib.parse, urllib.error
 
 from cachetools import TTLCache
+from google.api_core.exceptions import Cancelled
 from google.cloud import ndb
 from google.cloud.ndb._datastore_types import _MAX_STRING_LENGTH
 from google.cloud.tasks_v2.types import Task
@@ -1120,6 +1121,25 @@ class PollTest(TaskTest):
     self.post_task()
     self.assert_equals({'prefix b': 0},
                        json_loads(source.key.get().last_activities_cache_json))
+
+  def test_backfeed_fails_doesnt_store_caches(self):
+    """If we fail before storing all responses, the retry should fetch them again."""
+    source = self.sources[0]
+    self.mock_create_task.side_effect = Cancelled('foo')
+    self.post_task(expected_status=500)
+
+    got = source.key.get(use_cache=False)
+    self.assertEqual('error', got.poll_status)
+    self.assertIsNone(got.last_activity_id)
+    self.assertIsNone(got.last_activities_cache_json)
+
+    self.mock_create_task.side_effect = None
+    self.post_task()
+
+    got = source.key.get(use_cache=False)
+    self.assertEqual('ok', got.poll_status)
+    self.assertEqual('c', got.last_activity_id)
+    self.assertEqual('{}', got.last_activities_cache_json)
 
   def test_slow_poll_never_sent_webmention(self):
     self.sources[0].created = NOW - (FakeSource.FAST_POLL_GRACE_PERIOD +
