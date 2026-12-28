@@ -559,6 +559,8 @@ class SendWebmentions(View):
 
   * entity (models.Webmentions): subclass instance (set in :meth:`lease`)
   * source (models.Source): entity (set in :meth:`send_webmentions`)
+  * leased_unsent (list of str): entity's unsent targets when we leased it (set in
+    :meth:`lease`)
   """
   # request deadline (10m) plus some padding
   LEASE_LENGTH = datetime.timedelta(minutes=12)
@@ -704,12 +706,15 @@ class SendWebmentions(View):
     assert self.entity.status in ('new', 'processing', 'error'), self.entity.status
     self.entity.status = 'processing'
     self.entity.leased_until = util.now() + self.LEASE_LENGTH
+    self.leased_unsent = list(self.entity.unsent)
     self.entity.put()
     return True
 
   @ndb.transactional()
   def complete(self):
     """Attempts to mark the :class:`models.Webmentions` entity completed.
+
+    If new targets were added while we were sending, marks it new instead.
 
     Returns True on success, False otherwise.
     """
@@ -728,8 +733,14 @@ class SendWebmentions(View):
     else:
       assert existing.status == 'processing', existing.status
       assert self.entity.status == 'processing', self.entity.status
-      self.entity.status = 'complete'
-      self.entity.put()
+      self.copy_results_to(existing)
+      if set(existing.unsent) - set(self.entity.unsent):
+        # the propagate task for the new targets will retry until we're done
+        existing.status = 'new'
+        existing.leased_until = None
+      else:
+        existing.status = 'complete'
+      existing.put()
       return True
 
     return False
@@ -744,9 +755,26 @@ class SendWebmentions(View):
     existing = self.entity.key.get()
     # TODO: send_webmentions() edits self.entity.unsent etc, so if it fails and hits here, those values may be lost mid flight!
     if existing and existing.status == 'processing':
-      self.entity.status = new_status
-      self.entity.leased_until = None
-      self.entity.put()
+      self.copy_results_to(existing)
+      existing.status = new_status
+      existing.leased_until = None
+      existing.put()
+
+  def copy_results_to(self, existing):
+    """Copies our send results to the stored entity. Doesn't save it.
+
+    Preserves everything else in the stored entity, including any new unsent
+    targets that were added since we leased it.
+
+    Args:
+      existing (models.Webmentions): current stored entity, modified in place
+    """
+    existing.unsent = self.entity.unsent + [
+      url for url in existing.unsent if url not in self.leased_unsent]
+    existing.sent = self.entity.sent
+    existing.error = self.entity.error
+    existing.failed = self.entity.failed
+    existing.skipped = self.entity.skipped
 
   def fail(self, message):
     """Marks the request failed and logs an error message."""

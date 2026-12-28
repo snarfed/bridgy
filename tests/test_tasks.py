@@ -1964,6 +1964,61 @@ class PropagateTest(TaskTest):
     self.assert_response_is('complete', NOW + LEASE_LENGTH,
                            sent=['http://target1/post/url'])
 
+  def expect_webmention_and_new_target(self, send_status):
+    """Simulates a poll that finds a new target while we're sending a webmention."""
+    old_activity, = self.responses[0].activities_json
+    new_activity = json_dumps({'id': 'tag:source.com,2013:z'})
+
+    def poll_then_respond(url, **kwargs):
+      Response(id=self.responses[0].key.id(),
+               source=self.sources[0].key,
+               unsent=['http://target1/post/url', 'http://new'],
+               activities_json=[old_activity, new_activity],
+               urls_to_activity=json_dumps({
+                 'http://target1/post/url': 0,
+                 'http://new': 1,
+               }),
+               response_json=self.responses[0].response_json,
+               ).get_or_save(self.sources[0])
+      return requests_response('', status=send_status)
+
+    self.expect_webmention()
+    self.mock_post.side_effect = poll_then_respond
+
+  def assert_sent_new_target(self):
+    self.mock_post.reset_mock()
+    self.expect_webmention(target='http://target1/post/url')
+    self.expect_webmention(target='http://new')
+    self.post_task()
+
+    key_id = self.sources[0].key.string_id()
+    data = [call.kwargs['data'] for call in self.mock_post.call_args_list]
+    self.assertIn({
+      'source': f'http://localhost/comment/fake/{key_id}/z/1_2_a',
+      'target': 'http://new',
+    }, data)
+    return data
+
+  def test_new_target_while_sending(self):
+    self.expect_webmention_and_new_target(send_status=200)
+    self.post_task()
+    self.assert_response_is('new', None, unsent=['http://new'],
+                            sent=['http://target1/post/url'])
+
+    self.assertEqual(1, len(self.assert_sent_new_target()))
+    self.assert_response_is('complete',
+                            sent=['http://target1/post/url', 'http://new'])
+
+  def test_new_target_while_sending_error(self):
+    self.expect_webmention_and_new_target(send_status=500)
+    self.post_task(expected_status=ERROR_HTTP_RETURN_CODE)
+    self.assert_response_is('error', None, unsent=['http://new'],
+                            error=['http://target1/post/url'])
+
+    self.assertEqual(2, len(self.assert_sent_new_target()))
+    self.assert_response_is('complete',
+                            sent=['http://new', 'http://target1/post/url'])
+
   def test_no_response(self):
     """If the response doesn't exist, the request should fail."""
     self.responses[0].key.delete()
