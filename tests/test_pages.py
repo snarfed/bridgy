@@ -683,6 +683,31 @@ class PagesTest(testutil.AppTest):
     self.assertIn('foo.com', source.domains)
     self.assertIn('http://foo.com/', source.domain_urls)
 
+  def test_edit_web_sites_add_preserves_concurrent_changes(self):
+    source = self.sources[0]
+
+    @ndb.transactional()
+    def resolve(url, **kwargs):
+      other = source.key.get()
+      other.domain_urls = ['http://bar.com/']
+      other.domains = ['bar.com']
+      other.last_polled = NOW
+      other.put()
+      return requests_response('', url=url)
+
+    self.mock_head.side_effect = resolve
+    resp = self.client.post('/edit-websites', data={
+      'source_key': source.key.urlsafe().decode(),
+      'token': 'towkin',
+      'add': 'http://foo.com/',
+    })
+    self.assertEqual(302, resp.status_code)
+
+    got = source.key.get(use_cache=False)
+    self.assertEqual(['http://bar.com/', 'http://foo.com/'], got.domain_urls)
+    self.assertEqual(['bar.com', 'foo.com'], got.domains)
+    self.assertEqual(NOW, got.last_polled)
+
   def test_edit_web_sites_add_wrong_token(self):
     source = self.sources[0]
     resp = self.client.post('/edit-websites', data={
@@ -757,6 +782,34 @@ class PagesTest(testutil.AppTest):
     source = source.key.get()
     self.assertEqual(['foo'], source.domains)
     self.assertEqual(['http://foo/'], source.domain_urls)
+
+  @patch('util.pretty_link')
+  def test_edit_web_sites_delete_preserves_concurrent_changes(self, mock_pretty_link):
+    source = self.sources[0]
+    source.domain_urls = ['http://foo/', 'https://bar']
+    source.domains = ['foo', 'bar']
+    source.put()
+
+    # runs after the handler loads the source
+    @ndb.transactional()
+    def poll(url):
+      other = source.key.get()
+      other.last_polled = NOW
+      other.put()
+      return url
+
+    mock_pretty_link.side_effect = poll
+    resp = self.client.post('/edit-websites', data={
+      'source_key': source.key.urlsafe().decode(),
+      'token': 'towkin',
+      'delete': 'https://bar',
+    })
+    self.assertEqual(302, resp.status_code)
+
+    got = source.key.get(use_cache=False)
+    self.assertEqual(['http://foo/'], got.domain_urls)
+    self.assertEqual(['foo'], got.domains)
+    self.assertEqual(NOW, got.last_polled)
 
   def test_edit_web_sites_delete_wrong_token(self):
     source = self.sources[0]

@@ -504,21 +504,33 @@ def edit_websites_post(source=None):
       if resolved in source.domain_urls:
         flash(Markup('{} already exists.').format(link))
       else:
-        source.domain_urls.append(resolved)
-        source.domains = [util.domain_from_link(u) for u in source.domain_urls]
-        source.put()
+        @ndb.transactional()
+        def add_url():
+          fresh = source.key.get()
+          if resolved not in fresh.domain_urls:
+            fresh.domain_urls.append(resolved)
+            fresh.domains = [util.domain_from_link(u) for u in fresh.domain_urls]
+            fresh.put()
+
+        add_url()
         flash(Markup('Added {}.').format(link))
     else:
       flash(Markup("{} doesn't look like your web site. Try again?").format(link))
 
   else:
     assert delete
-    try:
-      source.domain_urls.remove(delete)
-    except ValueError:
+    if delete not in source.domain_urls:
       error(f"{delete} not found in {source.label()}'s current web sites")
-    source.domains = [util.domain_from_link(u) for u in source.domain_urls]
-    source.put()
+
+    @ndb.transactional()
+    def delete_url():
+      fresh = source.key.get()
+      if delete in fresh.domain_urls:
+        fresh.domain_urls.remove(delete)
+        fresh.domains = [util.domain_from_link(u) for u in fresh.domain_urls]
+        fresh.put()
+
+    delete_url()
     flash(Markup('Removed {}.').format(link))
 
   return redirect(redirect_url)
