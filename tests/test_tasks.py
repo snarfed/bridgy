@@ -19,6 +19,7 @@ from webutil.testutil import NOW, requests_response
 from webutil.util import json_dumps, json_loads
 import requests
 
+from bluesky import Bluesky
 import models
 from models import Response, SyndicatedPost
 import tasks
@@ -2307,6 +2308,32 @@ class PropagateTest(TaskTest):
 
     self.expect_webmention(source_url='http://localhost/post/fake/0123456789/a')
     self.post_task()
+
+  def test_source_url_response_id_not_tag_uri(self):
+    """Bluesky posts that are their own response have at:// URI ids."""
+    source = Bluesky(id='did:web:alice.com', features=['listen'])
+    source.put()
+
+    id = 'at://did:web:alice.com/app.bsky.feed.post/123'
+    activity = json_dumps({
+      'id': id,
+      'object': {'id': id, 'inReplyTo': [{'id': 'at://456'}]},
+    })
+    resp = Response(id=id, source=source.key, type='comment',
+                    activities_json=[activity], response_json=activity,
+                    unsent=['http://target1/post/url'])
+    resp.put()
+
+    self.expect_webmention()
+    self.post_task(response=resp)
+
+    self.assert_response_is('complete', response=resp,
+                            sent=['http://target1/post/url'])
+    encoded = 'at%253A%252F%252Fdid%253Aweb%253Aalice.com%252Fapp.bsky.feed.post%252F123'
+    self.assertEqual({
+      'source': f'http://localhost/comment/bluesky/did:web:alice.com/{encoded}/{encoded}',
+      'target': 'http://target1/post/url',
+    }, self.mock_post.call_args.kwargs['data'])
 
 
 class PropagateBlogPostTest(TaskTest):

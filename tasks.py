@@ -858,8 +858,12 @@ class PropagateResponse(SendWebmentions):
     ]
 
     if self.entity.type != 'post':
-      # parse and add response id. (we know Response key ids are always tag URIs)
-      _, response_id = util.parse_tag_uri(self.entity.key.string_id())
+      # parse and add response id. usually a tag URI, but not always, eg Bluesky
+      # posts that are their own response have at:// URIs
+      response_id = self.entity.key.string_id()
+      parsed = util.parse_tag_uri(response_id)
+      if parsed:
+        response_id = parsed[1]
       reaction_id = response_id
       if self.entity.type in ('like', 'react', 'repost', 'rsvp'):
         response_id = response_id.split('_')[-1]  # extract responder user id
