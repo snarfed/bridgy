@@ -13,6 +13,7 @@ import urllib.request, urllib.parse, urllib.error
 from cachetools import TTLCache
 import flask
 from flask import request
+from google.api_core.retry import Retry
 from google.cloud import ndb
 from google.cloud.tasks_v2 import CreateTaskRequest
 from google.protobuf.timestamp_pb2 import Timestamp
@@ -41,6 +42,9 @@ LOCALHOST_TEST_DOMAINS = frozenset([
 ])
 
 LOCAL_HOSTS = {'localhost', '127.0.0.1'}
+
+# the Cloud Tasks client doesn't retry create_task by default
+CREATE_TASK_RETRY = Retry(timeout=30)
 
 POLL_TASK_DATETIME_FORMAT = '%Y-%m-%d-%H-%M-%S'
 
@@ -196,7 +200,8 @@ def add_task(queue, eta_seconds=None, **kwargs):
   if appengine_info.LOCAL_SERVER:
     logger.info(f'Would add task: {queue_path} {params}')
   else:
-    task = tasks_client.create_task(CreateTaskRequest(parent=queue_path, task=params))
+    task = tasks_client.create_task(CreateTaskRequest(parent=queue_path, task=params),
+                                    retry=CREATE_TASK_RETRY)
     logger.info(f'Added {queue} task {task.name} with ETA {eta_seconds}: {params}')
 
 
