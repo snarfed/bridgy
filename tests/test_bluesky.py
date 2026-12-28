@@ -14,6 +14,8 @@ from requests_oauth2client import (
 )
 from werkzeug.routing import RequestRedirect
 
+import background
+import bluesky
 from bluesky import Bluesky, OAuthCallback, OAuthStart
 from flask_app import app
 from models import DisableSource
@@ -173,12 +175,31 @@ class BlueskyTest(testutil.AppTest):
     self.assert_requests_post(
       'https://pds.com/xrpc/com.atproto.server.refreshSession')
 
-  def test_get_activities_oauth_exception(self):
-    self.mock_get.side_effect = InvalidGrant(None, 'foo', 'bar')
-    with self.assertRaises(DisableSource):
-      self.bsky.get_activities()
+  def _poll_invalid_grant(self, retry_count):
+    self.bsky.features = ['listen']
+    self.bsky.put()
+    self.mock_get.side_effect = InvalidGrant(requests_response(''), 'foo', 'bar')
+
+    resp = background.app.test_client().post('/_ah/queue/poll', data={
+      'source_key': self.bsky.key.urlsafe().decode(),
+      'last_polled': self.bsky.last_polled.strftime(util.POLL_TASK_DATETIME_FORMAT),
+    }, headers={bluesky.TASK_RETRIES_HEADER: retry_count})
     self.assert_requests_get(
-      'https://pds.com/xrpc/app.bsky.feed.getAuthorFeed?actor=did%3Aweb%3Aalice.com')
+      'https://pds.com/xrpc/app.bsky.feed.getAuthorFeed?actor=did%3Aweb%3Aalice.com&limit=30')
+    return resp
+
+  def test_poll_oauth_invalid_grant_first_attempt_retries(self):
+    resp = self._poll_invalid_grant('0')
+    self.assertEqual(502, resp.status_code)
+
+    source = self.bsky.key.get(use_cache=False)
+    self.assertEqual('enabled', source.status)
+    self.assertEqual(self.bsky.last_polled, source.last_polled)
+
+  def test_poll_oauth_invalid_grant_on_retry_disables(self):
+    resp = self._poll_invalid_grant('1')
+    self.assertEqual(200, resp.status_code)
+    self.assertEqual('disabled', self.bsky.key.get(use_cache=False).status)
 
   def test_bluesky_client_metadata(self):
     resp = app.test_client().get('/oauth-client-metadata.json')

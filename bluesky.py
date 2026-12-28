@@ -20,6 +20,8 @@ import util
 
 logger = logging.getLogger(__name__)
 
+TASK_RETRIES_HEADER = 'X-AppEngine-TaskRetryCount'
+
 
 class Bluesky(models.Source):
   """A Bluesky account. Key id is DID."""
@@ -161,11 +163,18 @@ class Bluesky(models.Source):
     explicitly mentioned there, or in https://atproto.com/specs/lexicon , or
     anywhere else similar. Some discussion in
     https://github.com/bluesky-social/atproto/discussions/1711#discussioncomment-7203160
+
+    OAuth refresh tokens are single use, so if our token is rejected, another
+    request may have just refreshed it. The first time, return HTTP 502 so that the
+    task retries with the new token, if there is one. If a retry's token is also
+    rejected, raise DisableSource.
     """
     try:
       return super().get_activities_response(*args, **kwargs)
     except InvalidGrant as e:
       logging.warning(e)
+      if int(request.headers.get(TASK_RETRIES_HEADER, 0)) == 0:
+        error('OAuth token was rejected, another request may have refreshed it', status=502)
       raise models.DisableSource()
     except requests.HTTPError as e:
       util.interpret_http_exception(e)

@@ -25,6 +25,7 @@ from webutil import appengine_info
 from webutil import flask_util
 from webutil.flask_util import flash
 from webutil.util import json_dumps, json_loads
+from requests_oauth2client import InvalidGrant
 from werkzeug.exceptions import HTTPException
 
 import bluesky
@@ -257,7 +258,11 @@ class PublishBase(webmention.Webmention):
         raise
       except BaseException as e:
         code, body = util.interpret_http_exception(e)
-        if code in self.source.DISABLE_HTTP_CODES or isinstance(e, models.DisableSource):
+        if isinstance(e, InvalidGrant):
+          # another request may have just refreshed our Bluesky OAuth token. if the
+          # user did deauthorize us, the next poll will disable this source.
+          logger.warning(f'OAuth token was rejected: {e}')
+        elif code in self.source.DISABLE_HTTP_CODES or isinstance(e, models.DisableSource):
           # the user deauthorized the bridgy app, or the token expired, so
           # disable this source.
           logger.warning(f'Disabling source due to: {e}', exc_info=True)

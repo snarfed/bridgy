@@ -12,6 +12,7 @@ from webutil.appengine_config import error_reporting_client
 from webutil.testutil import requests_response
 from webutil.util import json_dumps, json_loads
 import requests
+from requests_oauth2client import InvalidGrant
 from werkzeug.exceptions import BadRequest
 
 from bluesky import Bluesky
@@ -696,6 +697,13 @@ f"""<div class="h-entry"><p class="e-content">
     self.mock_get.return_value = self._get_response('http://foo.com/bar', self.post_html % 'xyz')
     self.assert_error('orig', status=401)
     self.assertEqual('disabled', self.source.key.get().status)
+
+  @patch.object(FakeSource.gr_source, 'create',
+                side_effect=InvalidGrant(requests_response('orig'), 'foo', 'bar'))
+  def test_oauth_invalid_grant_doesnt_disable_source(self, _):
+    self.mock_get.return_value = self._get_response('http://foo.com/bar', self.post_html % 'xyz')
+    self.assert_error('orig', status=401)
+    self.assertEqual('enabled', self.source.key.get(use_cache=False).status)
 
   @patch.object(FakeSource.gr_source, 'create', side_effect=RuntimeError('baz'))
   def test_non_http_exception(self, _):
