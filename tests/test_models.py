@@ -662,6 +662,7 @@ class SourceTest(testutil.AppTest):
 
     source = FakeSource.new(features=['webmention'],
                             domain_urls=['http://primary/'], domains=['primary'])
+    source.put()
     source.verify()
     self.assertEqual('http://web.ment/ion', source.webmention_endpoint)
     self.assert_requests_get('http://primary/')
@@ -678,6 +679,7 @@ class SourceTest(testutil.AppTest):
     source = FakeSource.new(features=['webmention'],
                             domain_urls=['http://primary/'],
                             domains=['primary'])
+    source.put()
     source.verify()
     self.assertEqual('http://web.ment/ion', source.webmention_endpoint)
     self.assert_requests_get('http://primary/')
@@ -687,6 +689,7 @@ class SourceTest(testutil.AppTest):
 
     source = FakeSource.new(features=['webmention'],
                             domain_urls=['http://primary/'], domains=['primary'])
+    source.put()
     source.verify()
     self.assertIsNone(source.webmention_endpoint)
     self.assert_requests_get('http://primary/')
@@ -700,9 +703,24 @@ class SourceTest(testutil.AppTest):
     source = FakeSource.new(features=['webmention'],
                             domain_urls=['http://bad.www/', 'http://good/'],
                             domains=['bad.www', 'good'])
+    source.put()
     source.verify()
     self.assertEqual('http://web.ment/ion', source.webmention_endpoint)
     self.assert_requests_get('http://good/')
+
+  def test_verify_saves_only_its_own_fields(self):
+    self.mock_get.return_value = requests_response(
+      '<link rel="webmention" href="http://web.ment/ion">')
+
+    source = FakeSource.new(features=['webmention'],
+                            domain_urls=['http://primary/'], domains=['primary'])
+    source.put()
+    source.name = 'unsaved'
+    source.verify()
+
+    got = source.key.get(use_cache=False)
+    self.assertEqual('http://web.ment/ion', got.webmention_endpoint)
+    self.assertNotEqual('unsaved', got.name)
 
   def test_has_bridgy_webmention_endpoint(self):
     source = FakeSource.new()
@@ -717,10 +735,13 @@ class SourceTest(testutil.AppTest):
   def test_put_updates(self):
     source = FakeSource.new()
     source.put()
-    updates = source.updates = {'status': 'disabled'}
+    source.updates = {'status': 'disabled'}
 
-    Source.put_updates(source)
-    self.assertEqual('disabled', source.key.get().status)
+    got = Source.put_updates(source)
+    self.assertEqual('disabled', got.status)
+    self.assertEqual('disabled', source.key.get(use_cache=False).status)
+    self.assertEqual({}, got.updates)
+    self.assertEqual({}, source.updates)
 
   def test_poll_period(self):
     source = FakeSource.new()

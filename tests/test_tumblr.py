@@ -81,13 +81,16 @@ class TumblrTest(testutil.AppTest):
   def _test_verify_finds_disqus(self, snippet):
     self.mock_get.return_value = requests_response(f'<html>\nstuff\n{snippet}\n</html>')
     t = Tumblr.new(auth_entity=self.auth_entity, features=['webmention'])
+    t.put()
     t.verify()
     self.assertEqual('my-disqus-name', t.disqus_shortname)
+    self.assertEqual('my-disqus-name', t.key.get(use_cache=False).disqus_shortname)
     self.assert_requests_get('http://primary/')
 
   def test_verify_without_disqus(self):
     self.mock_get.return_value = requests_response('no disqus here!')
     t = Tumblr.new(auth_entity=self.auth_entity, features=['webmention'])
+    t.put()
     t.verify()
     self.assertIsNone(t.disqus_shortname)
     self.assert_requests_get('http://primary/')
@@ -126,6 +129,7 @@ class TumblrTest(testutil.AppTest):
 
   def test_create_comment_finds_disqus_shortname(self):
     self.tumblr.disqus_shortname = None
+    self.tumblr.put()
 
     self.mock_get.side_effect = [
       requests_response("fooo var disqus_shortname = 'my-disqus-name';"),
@@ -134,7 +138,8 @@ class TumblrTest(testutil.AppTest):
     self.mock_post.return_value = requests_response(json_dumps({}))
 
     self.tumblr.create_comment('http://primary/post/123999', '', '', '')
-    self.assertEqual('my-disqus-name', self.tumblr.key.get().disqus_shortname)
+    self.assertEqual('my-disqus-name',
+                     self.tumblr.key.get(use_cache=False).disqus_shortname)
     self.assert_requests_get('http://primary/post/123999')
     self.assert_requests_get(tumblr.DISQUS_API_THREAD_DETAILS_URL)
     self.assert_requests_post(tumblr.DISQUS_API_CREATE_POST_URL)

@@ -317,15 +317,14 @@ class Source(StringIdModel, metaclass=SourceMeta):
     return self.gr_source.post_id(url)
 
   @classmethod
-  @ndb.transactional()
   def put_updates(cls, source):
-    """Writes ``source.updates`` to the datastore transactionally.
+    """Writes ``source.updates`` to the datastore transactionally, then clears it.
 
-    Returns:
+    Args:
       source (Source)
 
     Returns:
-      ``source``, updated
+      Source: ``source``, updated
     """
     if not source.updates:
       return source
@@ -333,14 +332,19 @@ class Source(StringIdModel, metaclass=SourceMeta):
     to_log = {k: v for k, v in source.updates.items() if not k.endswith('_json')}
     logger.info(f'Updating {source.label()} {source.bridgy_path()} : {to_log!r}')
 
-    updates = source.updates
-    source = source.key.get()
-    source.updates = updates
-    for name, val in updates.items():
-      setattr(source, name, val)
+    @ndb.transactional()
+    def update():
+      fresh = source.key.get()
+      for name, val in source.updates.items():
+        setattr(fresh, name, val)
+      fresh.put()
+      return fresh
 
-    source.put()
-    return source
+    fresh = update()
+    # clear these outside the transaction so that they're still there if it retries
+    source.updates = {}
+    fresh.updates = {}
+    return fresh
 
   def poll_period(self):
     """Returns the poll frequency for this source, as a :class:`datetime.timedelta`.
@@ -616,11 +620,11 @@ class Source(StringIdModel, metaclass=SourceMeta):
       else "Refresh in a minute to see what we've found!")
     logger.info(f'{blurb} {source.bridgy_url()}')
 
+    # verify needs the source to already be stored
+    source.put()
     source.verify()
     if source.verified():
       flash(blurb)
-
-    source.put()
 
     if 'webmention' in source.features:
       try:
@@ -661,6 +665,9 @@ class Source(StringIdModel, metaclass=SourceMeta):
     discovers their webmention endpoint. For publish sources, this checks that
     they have a domain.
 
+    Stores the result in :attr:`webmention_endpoint`, here and in the datastore. The
+    source must already be in the datastore.
+
     May be overridden by subclasses, e.g. :class:`tumblr.Tumblr`.
 
     Args:
@@ -683,7 +690,8 @@ class Source(StringIdModel, metaclass=SourceMeta):
       logger.info('Error discovering webmention endpoint', exc_info=e)
       self.webmention_endpoint = None
 
-    self.put()
+    self.updates = {'webmention_endpoint': self.webmention_endpoint}
+    Source.put_updates(self)
 
   def urls_and_domains(self, auth_entity, user_url, actor=None,
                        resolve_source_domain=True):

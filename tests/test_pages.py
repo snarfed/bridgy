@@ -348,6 +348,43 @@ class PagesTest(testutil.AppTest):
     resp = self.client.get(self.sources[0].bridgy_path())
     self.assertEqual(200, resp.status_code)
 
+  def test_user_page_verify_preserves_concurrent_changes(self):
+    source = self.sources[0]
+    source.domain_urls = ['http://primary/']
+    source.domains = ['primary']
+    source.put()
+
+    @ndb.transactional()
+    def discover(*args, **kwargs):
+      other = source.key.get()
+      other.last_polled = NOW
+      other.put()
+      return requests_response('<link rel="webmention" href="http://web.ment/ion">')
+
+    self.mock_get.side_effect = discover
+    resp = self.client.get(source.bridgy_path())
+    self.assertEqual(200, resp.status_code)
+
+    got = source.key.get(use_cache=False)
+    self.assertEqual(NOW, got.last_polled)
+    self.assertEqual('http://web.ment/ion', got.webmention_endpoint)
+
+  def test_user_page_tumblr_verify_stores_disqus_shortname(self):
+    source = tumblr.Tumblr(
+      id='primary', name='primary', features=['webmention'],
+      domains=['primary'], domain_urls=['http://primary/'])
+    source.put()
+
+    self.mock_get.return_value = requests_response("""
+<link rel="webmention" href="http://web.ment/ion">
+<script>var disqus_shortname = 'my-disqus-name';</script>""")
+    resp = self.client.get(source.bridgy_path())
+    self.assertEqual(200, resp.status_code)
+
+    got = source.key.get(use_cache=False)
+    self.assertEqual('http://web.ment/ion', got.webmention_endpoint)
+    self.assertEqual('my-disqus-name', got.disqus_shortname)
+
   def test_user_page_lookup_with_username_etc(self):
     self.sources[0].username = 'FooBar'
     self.sources[0].name = 'Snoøpy Barrett'

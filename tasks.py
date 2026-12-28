@@ -94,7 +94,6 @@ class Poll(View):
     }
     source = models.Source.put_updates(source)
 
-    source.updates = {}
     try:
       self.poll(source)
     except Exception as e:

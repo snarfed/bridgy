@@ -155,7 +155,8 @@ class Tumblr(models.Source):
       if match:
         self.disqus_shortname = match.group(1)
         logger.info(f"Found Disqus shortname {self.disqus_shortname}")
-        self.put()
+        self.updates = {'disqus_shortname': self.disqus_shortname}
+        models.Source.put_updates(self)
 
   def create_comment(self, post_url, author_name, author_url, content):
     """Creates a new comment in the source silo.
