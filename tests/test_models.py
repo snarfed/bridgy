@@ -161,6 +161,49 @@ class ResponseTest(testutil.AppTest):
     self.assertEqual(['http://target1/post/url', 'http://new'], got.unsent)
     self.assertEqual(['http://failed/1', 'http://failed/2'], got.failed)
 
+  def test_get_or_save_new_target_merges_activities(self):
+    """https://github.com/snarfed/bridgy/issues/2013"""
+    response = self.responses[0]
+    orig_activity, = response.activities_json
+    response.unsent = []
+    response.sent = ['http://target1/post/url']
+    response.status = 'complete'
+    response.put()
+
+    new_activity = json_dumps({'id': 'tag:source.com,2013:z'})
+    got = Response(id=response.key.id(),
+                   source=self.sources[0].key,
+                   unsent=['http://new'],
+                   activities_json=[new_activity],
+                   urls_to_activity=json_dumps({'http://new': 0}),
+                   response_json=response.response_json,
+                   ).get_or_save(self.sources[0])
+
+    self.assertEqual('new', got.status)
+    self.assertEqual(['http://new'], got.unsent)
+    self.assertEqual(['http://target1/post/url'], got.sent)
+    self.assertEqual({
+      'http://target1/post/url': orig_activity,
+      'http://new': new_activity,
+    }, {url: got.activities_json[i]
+        for url, i in json_loads(got.urls_to_activity).items()})
+    self.assert_entities_equal(got, got.key.get())
+    self.assert_task('propagate', response_key=response)
+
+  def test_get_or_save_new_target_while_processing(self):
+    response = self.responses[0]
+    response.status = 'processing'
+    response.put()
+
+    got = Response(id=response.key.id(),
+                   unsent=['http://new'],
+                   response_json=response.response_json,
+                   ).get_or_save(self.sources[0])
+
+    self.assertEqual('processing', got.status)
+    self.assertEqual(['http://target1/post/url', 'http://new'], got.unsent)
+    self.assert_task('propagate', response_key=response)
+
   def test_get_or_save_objectType_note(self):
     response = self.responses[0]
 

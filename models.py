@@ -917,6 +917,18 @@ class Webmentions(StringIdModel):
     """
     raise NotImplementedError()
 
+  def merge_activities(self, other):
+    """Merges another entity's activities into this one. Doesn't save it.
+
+    No-op by default. May be overridden by subclasses, eg :class:`Response`
+    uses it for :attr:`Response.activities_json` and
+    :attr:`Response.urls_to_activity`.
+
+    Args:
+      other (Webmentions)
+    """
+    pass
+
   @ndb.transactional()
   def get_or_save(self):
     entity = existing = self.key.get()
@@ -932,6 +944,12 @@ class Webmentions(StringIdModel):
         entity_urls += new_urls
         if new_urls and field in ('unsent', 'error'):
           propagate = True
+
+      if propagate:
+        # don't clobber another task's lease
+        if entity.status == 'complete':
+          entity.status = 'new'
+        entity.merge_activities(self)
     else:
       entity = self
       propagate = self.unsent or self.error
@@ -1022,9 +1040,14 @@ class Response(Webmentions):
     elif resp is self or not restart:  # ie it already existed
       return resp
 
-    # merge activities_json, urls_to_activity
+    resp.merge_activities(self)
+    resp.restart(source)
+    return resp
+
+  def merge_activities(self, other):
+    """Merges :attr:`activities_json` and :attr:`urls_to_activity`."""
     urls_to_full_activities = {}
-    for r in self, resp:
+    for r in other, self:
       if r.urls_to_activity:
         urls_to_activity = json_loads(r.urls_to_activity)
         for url, index in urls_to_activity.items():
@@ -1037,12 +1060,9 @@ class Response(Webmentions):
 
     # this depends on the fact that dict key and value views have the same matching
     # order, deterministically, since Python 3.7
-    resp.urls_to_activity = json_dumps(
+    self.urls_to_activity = json_dumps(
       {url: i for i, url in enumerate(urls_to_full_activities.keys())})
-    resp.activities_json = list(urls_to_full_activities.values())
-
-    resp.restart(source)
-    return resp
+    self.activities_json = list(urls_to_full_activities.values())
 
   def restart(self, source=None):
     """Moves status and targets to 'new' and adds a propagate task."""

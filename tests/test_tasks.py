@@ -786,6 +786,59 @@ class PollTest(TaskTest):
       }),
     }, dict(zip(json_loads(resp.urls_to_activity), resp.activities_json)))
 
+  def test_first_find_nested_reply_as_user_mention_then_in_thread(self):
+    """https://github.com/snarfed/bridgy/issues/2013"""
+    source = self.sources[0]
+    source.domain_urls = ['http://foo/']
+    source.domains = ['foo']
+    source.put()
+
+    reply = {
+      'objectType': 'comment',
+      'id': 'tag:source,2013:9',
+      'author': {'id': 'tag:source,2013:bob'},
+      'content': 'hi',
+      'inReplyTo': [{'id': 'tag:source,2013:8'}],
+      'tags': [{
+        'objectType': 'person',
+        'id': source.user_tag_id(),
+        'url': 'https://fa.ke/me',
+      }],
+    }
+    post = {
+      'id': 'tag:source,2013:1',
+      'object': {
+        'id': 'tag:source,2013:1',
+        'author': {'id': source.user_tag_id()},
+        'content': 'http://foo/post',
+      },
+    }
+
+    # first poll only sees the mention
+    FakeGrSource.activities = [post, reply]
+    self.post_task()
+
+    resp = Response.get_by_id('tag:source,2013:9')
+    self.assertEqual(['http://foo/'], resp.unsent)
+    resp.unsent = []
+    resp.sent = ['http://foo/']
+    resp.status = 'complete'
+    resp.put()
+
+    # second poll also sees it in the original post's thread
+    post['object']['replies'] = {'items': [reply]}
+    self.post_task(reset=True)
+
+    resp = resp.key.get()
+    self.assertEqual('new', resp.status)
+    self.assertEqual(['http://foo/post'], resp.unsent)
+    self.assertEqual(['http://foo/'], resp.sent)
+    self.assertEqual({
+      'http://foo/': 'tag:source,2013:9',
+      'http://foo/post': 'tag:source,2013:1',
+    }, {url: json_loads(resp.activities_json[i])['id']
+        for url, i in json_loads(resp.urls_to_activity).items()})
+
   def test_reply_with_user_mention_to_original_author(self):
     """Reply that also @-mentions the original post's author should backfeed correctly.
 
