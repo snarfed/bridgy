@@ -86,8 +86,8 @@ class Source(StringIdModel, metaclass=SourceMeta):
   OAUTH_START = None
   # oauth-dropins datastore model class
   AUTH_MODEL = None
-  # whether Bridgy supports listen for this silo
-  CAN_LISTEN = True
+  # whether Bridgy supports backfeed for this silo
+  CAN_BACKFEED = True
   # whether Bridgy supports publish for this silo
   CAN_PUBLISH = None
   # string name of oauth-dropins auth entity property to use as Micropub token
