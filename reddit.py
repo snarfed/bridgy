@@ -22,7 +22,9 @@ class Reddit(models.Source):
     'post': 'submission',
     'comment': 'comment',
   }
+  CAN_BACKFEED = False
   CAN_PUBLISH = False
+  AUTO_POLL = False
   DISABLE_HTTP_CODES = ('401', '403')
   USERNAME_KEY_ID = True
   URL_CANONICALIZER = util.UrlCanonicalizer(domain=GR_CLASS.DOMAIN)
