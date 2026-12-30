@@ -6,6 +6,3 @@ registered.
 from flask_app import app
 
 import admin, blog_webmention, handlers, micropub, pages, publish, superfeedr, webmention
-
-# sources
-import bluesky, flickr, github, mastodon, tumblr, wordpress_rest

@@ -12,10 +12,10 @@ app = [
     # our own packages, used at head via the editable local checkouts in
     # [tool.uv.sources]; the deploy-time git refs are in requirements.txt
     'flask-gae-static',
-    'granary[bluesky,flickr,twitter]',
+    'granary[bluesky,flickr]',
     'lexrpc[flask]',
     'mf2util',
-    'oauth-dropins[bluesky,flickr,tumblr,twitter]',
+    'oauth-dropins[bluesky,flickr,tumblr]',
     'pywebutil[google-cloud,html]',
 
     # third-party

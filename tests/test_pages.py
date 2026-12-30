@@ -7,7 +7,7 @@ from urllib.parse import urlencode, urlparse, parse_qs
 from flask import get_flashed_messages
 from google.cloud import ndb
 from markupsafe import Markup
-import tweepy
+import requests
 from webutil.testutil import NOW, requests_response
 from webutil.util import json_dumps, json_loads
 from werkzeug.routing import RequestRedirect
@@ -25,7 +25,7 @@ from .testutil import FakeBlogSource
 import admin, app as _app, background, flask_app, flask_background
 
 # sources etc
-import flickr, github, mastodon, reddit, tumblr, wordpress_rest
+import flickr, github, mastodon, reddit, tumblr, twitter, wordpress_rest
 
 # import pages after testutil so that FakeBlogSource is defined when pages
 # generates its URL routes for all source classes
@@ -249,7 +249,7 @@ class PagesTest(testutil.AppTest):
     self.assertEqual(['listen'], self.sources[0].key.get().features)
 
   @patch.object(testutil.OAuthStart, 'redirect_url',
-                side_effect=tweepy.TweepyException('Connection closed unexpectedly...'))
+                side_effect=requests.ConnectionError('Connection closed unexpectedly...'))
   def test_delete_start_redirect_url_http_error(self, _):
     resp = self.client.post('/delete/start', data={
       'feature': 'listen',

@@ -114,6 +114,28 @@ class Item(View):
     except Exception as e:
       util.interpret_http_exception(e)
 
+  def load_response(self, id, post_id):
+    """Loads a stored response and its original post from the datastore.
+
+    Args:
+      id (str): silo-specific response id
+      post_id (str): silo-specific original post id
+
+    Returns:
+      (dict, dict) tuple: (AS1 response, AS1 post activity). Either may be None.
+    """
+    resp = models.Response.get_by_id(self.source.gr_source.tag_uri(id))
+    if not resp or not resp.response_json:
+      return None, None
+
+    post = None
+    for activity in resp.activities_json:
+      activity = json_loads(activity)
+      if activity.get('id') == self.source.gr_source.tag_uri(post_id):
+        post = activity
+
+    return json_loads(resp.response_json), post
+
   @flask_util.headers(CACHE_CONTROL)
   def dispatch_request(self, site, key_id, **kwargs):
     """Handle HTTP request."""
@@ -249,16 +271,7 @@ class Post(Item):
 class Comment(Item):
   def get_item(self, post_id, comment_id):
     if self.source.SHORT_NAME in DATASTORE_ONLY:
-      cmt = post = None
-      resp = models.Response.get_by_id(self.source.gr_source.tag_uri(comment_id))
-      if resp and resp.response_json:
-        cmt = json_loads(resp.response_json)
-        if resp.activities_json:
-          for activity in resp.activities_json:
-            activity = json_loads(activity)
-            if activity.get('id') == self.source.gr_source.tag_uri(post_id):
-              post = activity
-
+      cmt, post = self.load_response(comment_id, post_id)
     else:
       fetch_replies = not self.source.gr_source.OPTIMIZED_COMMENTS
       post = self.get_post(post_id, fetch_replies=fetch_replies)
@@ -278,9 +291,13 @@ class Comment(Item):
 
 class Like(Item):
   def get_item(self, post_id, user_id):
-    post = self.get_post(post_id, fetch_likes=True)
-    like = self.source.get_like(self.source.key_id(), post_id, user_id,
-                                activity=post)
+    if self.source.SHORT_NAME in DATASTORE_ONLY:
+      like, post = self.load_response(f'{post_id}_favorited_by_{user_id}', post_id)
+    else:
+      post = self.get_post(post_id, fetch_likes=True)
+      like = self.source.get_like(self.source.key_id(), post_id, user_id,
+                                  activity=post)
+
     if post:
       originals, mentions = original_post_discovery.discover(
         self.source, post, fetch_hfeed=False)
@@ -303,16 +320,7 @@ class Reaction(Item):
 class Repost(Item):
   def get_item(self, post_id, share_id):
     if self.source.SHORT_NAME in DATASTORE_ONLY:
-      repost = post = None
-      resp = models.Response.get_by_id(self.source.gr_source.tag_uri(share_id))
-      if resp and resp.response_json:
-        repost = json_loads(resp.response_json)
-        if resp.activities_json:
-          for activity in resp.activities_json:
-            activity = json_loads(activity)
-            if activity.get('id') == self.source.gr_source.tag_uri(post_id):
-              post = activity
-
+      repost, post = self.load_response(share_id, post_id)
     else:
       post = self.get_post(post_id, fetch_shares=True)
       repost = self.source.gr_source.get_share(

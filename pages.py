@@ -26,7 +26,7 @@ from util import render_template, redirect
 from wordpress_rest import WordPress
 
 # populate models.sources
-import bluesky, flickr, github, mastodon, reddit, tumblr, wordpress_rest
+import bluesky, flickr, github, mastodon, reddit, tumblr, twitter, wordpress_rest
 
 logger = logging.getLogger(__name__)
 

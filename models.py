@@ -258,9 +258,6 @@ class Source(StringIdModel, metaclass=SourceMeta):
         'truncate_text_length': truncate_text_length,
       }
 
-    elif self.key.kind() == 'Twitter':
-      kwargs = {'username': self.key_id()}
-
     elif self.key.kind() == 'Bluesky':
       cm = util.bluesky_oauth_client_metadata() if auth_entity.dpop_token else None
       self.gr_source = self.GR_CLASS.from_auth(auth_entity, cm)
