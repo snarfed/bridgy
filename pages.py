@@ -26,7 +26,7 @@ from util import render_template, redirect
 from wordpress_rest import WordPress
 
 # populate models.sources
-import bluesky, flickr, github, mastodon, reddit, tumblr, wordpress_rest
+import bluesky, flickr, github, mastodon, tumblr, wordpress_rest
 
 logger = logging.getLogger(__name__)
 
@@ -356,8 +356,7 @@ def delete_start():
     'callback': request.values.get('callback'),
   })
 
-  path = ('/reddit/callback' if kind == 'Reddit'
-          else '/wordpress/add' if kind == 'WordPress'
+  path = ('/wordpress/add' if kind == 'WordPress'
           else f'/{source.SHORT_NAME}/delete/finish')
 
   try:

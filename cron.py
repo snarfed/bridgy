@@ -15,7 +15,6 @@ from bluesky import Bluesky
 from flask_background import app
 from flickr import Flickr
 from mastodon import Mastodon
-from reddit import Reddit
 import models
 from models import Source
 import util
@@ -120,14 +119,7 @@ class UpdateMastodonPictures(UpdatePictures):
     return source.auth_entity.get().user_id()
 
 
-class UpdateRedditPictures(UpdatePictures):
-  """Finds :class:`Reddit` sources with new profile pictures and updates them."""
-  SOURCE_CLS = Reddit
-
-
 app.add_url_rule('/cron/update_flickr_pictures',
                  view_func=UpdateFlickrPictures.as_view('update_flickr_pictures'))
 app.add_url_rule('/cron/update_mastodon_pictures',
                  view_func=UpdateMastodonPictures.as_view('update_mastodon_pictures'))
-app.add_url_rule('/cron/update_reddit_pictures',
-                 view_func=UpdateRedditPictures.as_view('update_reddit_pictures'))

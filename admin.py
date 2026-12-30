@@ -19,7 +19,7 @@ import util
 from util import render_template
 # Import source class files so their metaclasses are initialized.
 from models import BlogPost, Response, Source
-import bluesky, flickr, github, mastodon, reddit, tumblr, wordpress_rest
+import bluesky, flickr, github, mastodon, tumblr, wordpress_rest
 
 logger = logging.getLogger(__name__)
 
@@ -71,8 +71,7 @@ def responses():
 @app.route('/admin/sources')
 def sources():
   """Find sources whose last poll errored out."""
-  CLASSES = (flickr.Flickr, github.GitHub, mastodon.Mastodon, reddit.Reddit,
-             bluesky.Bluesky)
+  CLASSES = (flickr.Flickr, github.GitHub, mastodon.Mastodon, bluesky.Bluesky)
   queries = [cls.query(Source.status == 'enabled',
                        Source.poll_status == 'error',
                        Source.rate_limited.IN((False, None)),

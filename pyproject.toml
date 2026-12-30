@@ -12,10 +12,10 @@ app = [
     # our own packages, used at head via the editable local checkouts in
     # [tool.uv.sources]; the deploy-time git refs are in requirements.txt
     'flask-gae-static',
-    'granary[bluesky,flickr,reddit,twitter]',
+    'granary[bluesky,flickr,twitter]',
     'lexrpc[flask]',
     'mf2util',
-    'oauth-dropins[bluesky,flickr,reddit,tumblr,twitter]',
+    'oauth-dropins[bluesky,flickr,tumblr,twitter]',
     'pywebutil[google-cloud,html]',
 
     # third-party
@@ -29,7 +29,6 @@ app = [
     'humanize>=4.0',
     'lxml>=6.0',
     'markupsafe>=3.0.3',
-    'prawcore>=2.1',
     'requests>=2.22',
     'requests-oauth2client>=1.8.0',
     'ujson>=5.7.0',

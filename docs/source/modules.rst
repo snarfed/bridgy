@@ -57,10 +57,6 @@ publish
 -------
 .. automodule:: publish
 
-reddit
-------
-.. automodule:: reddit
-
 superfeedr
 ----------
 .. automodule:: superfeedr

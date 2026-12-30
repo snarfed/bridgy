@@ -56,6 +56,7 @@ service.</a>
 <li><a href="#rip-meetup">What happened to Meetup?</li>
 <li><a href="#rip-blogger">What happened to Blogger?</li>
 <li><a href="#rip-medium">What happened to Medium?</li>
+<li><a href="#rip-reddit">What happened to Reddit?</li>
 <li><a href="#profile-link">Why does my web site URL need to be in my social network profile?</a></li>
 <li><a href="#add-remove-url">How do I add or remove a web site URL from my Bridgy profile?</a></li>
 <li><a href="#disconnected">Bridgy stopped working for me!</a></li>
@@ -244,7 +245,7 @@ We're <a class="h-card" href="https://snarfed.org/">Ryan Barrett</a>, <a class="
 
 <li id="rip-twitter" class="question">What happened to Twitter?</li>
 <li class="answer">
-<p><a href="https://en.wikipedia.org/wiki/Twitter,_Inc.#Post-acquisition">Twitter is burning</a>, <a href="https://www.reuters.com/technology/twitter-makes-first-interest-payment-musk-buyout-debt-bloomberg-news-2023-01-30/">a billionaire owes money</a>, <a href="https://twittercommunity.com/t/announcing-new-access-tiers-for-the-twitter-api/188728">an API got lobotomized</a>, and <a href="https://snarfed.org/2023-04-03_so-long-twitter-api-and-thanks-for-all-the-fish">Bridgy's Twitter support was one of the casualties.</a> Our access was unceremoniously suspended on April 4, 2023, along with many others. So long, and thanks for all the fish!</p>
+<p><a href="https://en.wikipedia.org/wiki/Twitter,_Inc.#Post-acquisition">Twitter is burning</a>, <a href="https://www.reuters.com/technology/twitter-makes-first-interest-payment-musk-buyout-debt-bloomberg-news-2023-01-30/">a billionaire owes money</a>, <a href="https://twittercommunity.com/t/announcing-new-access-tiers-for-the-twitter-api/188728">an API got lobotomized</a>, and <a href="https://snarfed.org/2023-04-03_so-long-twitter-api-and-thanks-for-all-the-fish">Bridgy's Twitter support was one of the casualties.</a> Our access was unceremoniously suspended on April 4, 2023, along with many others. So long, and thanks for all the fish! 🫡
 </li>
 
 <a id="facebook-publish"></a>
@@ -254,18 +255,18 @@ We're <a class="h-card" href="https://snarfed.org/">Ryan Barrett</a>, <a class="
 
 <p>We tried hard to keep Facebook support alive even without the API. <a href="https://github.com/snarfed/bridgy/issues/854">We first tried using email notifications</a> for backfeed. Users forwarded emails from Facebook to Bridgy, which extracted comment text, likes, and shares, and sent webmentions as normal. This was surprisingly difficult to set up, though: many users struggled to get Facebook to actually send notification emails, even after they were turned on in settings.</p>
 
-<p>After that, <a href="https://github.com/snarfed/granary/search?q=m.facebook.com&type=Commits">we tried scraping m.facebook.com</a>, like <a href="https://facebook-atom.appspot.com/">facebook-atom</a> does. The scraping itself worked fine, but we never managed to consistently evade Facebook's bot detection. They always ended up rate limiting or blocking us, even after we started rotating IP addresses, spoofing User Agent headers, and even running some JavaScript for browser fingerprinting. They have way more resources for that arms race than we do, so we gave up on server side fetching altogether.</p>
+<p>After that, <a href="https://github.com/snarfed/granary/search?q=m.facebook.com&type=Commits">we tried scraping m.facebook.com</a>, like <a href="https://facebook-atom.appspot.com/">facebook-atom</a> does. The scraping itself worked fine, but we never managed to consistently evade Facebook's bot detection. They always ended up rate limiting or blocking us, even after we started rotating IP addresses, spoofing User Agent headers, and even running some JavaScript for browser fingerprinting. They have way more resources for that arms race than we do, so we gave up on server side fetching altogether. 🫡
 </li>
 
 <li id="rip-google+" class="question">What happened to Google+?</li>
 <li class="answer">
-<p>Bridgy included support Google+ from the very beginning, <a href="https://snarfed.org/2012-01-08_bridgy_launched">when it launched in January 2012</a>. Sadly, Google+ <a href="https://developers.googleblog.com/2018/12/google-apis-shutting-down-march-7-2019.html">turned off its API in February 2019</a> and <a href="https://support.google.com/plus/answer/9217723">shut down entirely in April</a>, at least for end users. Gory details in <a href="https://github.com/snarfed/bridgy/issues/846">this issue</a>. RIP, we'll miss you!
+<p>Bridgy included support Google+ from the very beginning, <a href="https://snarfed.org/2012-01-08_bridgy_launched">when it launched in January 2012</a>. Sadly, Google+ <a href="https://developers.googleblog.com/2018/12/google-apis-shutting-down-march-7-2019.html">turned off its API in February 2019</a> and <a href="https://support.google.com/plus/answer/9217723">shut down entirely in April</a>, at least for end users. Gory details in <a href="https://github.com/snarfed/bridgy/issues/846">this issue</a>. RIP, we'll miss you! 🫡
 </p>
 </li>
 
 <li id="rip-meetup" class="question">What happened to Meetup?</li>
 <li class="answer">
-<p>Bridgy Publish supported creating Meetup RSVPs <a href="https://www.jvt.me/posts/2020/02/17/meetup-bridgy-support/">from February 2020</a> to March 2020. This used their REST API, which they <a href="https://www.meetup.com/api/migrating/#graphQl-migrating">decommissioned in 2022 in favor of a new GraphQL API</a> that sadly <a href="https://www.meetup.com/api/schema/#p02-mutations-section">doesn't support creating RSVPs</a>. Ah well!
+<p>Bridgy Publish supported creating Meetup RSVPs <a href="https://www.jvt.me/posts/2020/02/17/meetup-bridgy-support/">from February 2020</a> to March 2020. This used their REST API, which they <a href="https://www.meetup.com/api/migrating/#graphQl-migrating">decommissioned in 2022 in favor of a new GraphQL API</a> that sadly <a href="https://www.meetup.com/api/schema/#p02-mutations-section">doesn't support creating RSVPs</a>. Ah well! 🫡
 </p>
 </li>
 
@@ -279,6 +280,12 @@ We're <a class="h-card" href="https://snarfed.org/">Ryan Barrett</a>, <a class="
 <li class="answer">
 <p>
 <p>Bridgy supported sending webmentions for Medium blogs <a href="https://snarfed.org/2016-08-17_18435">from August 2016</a> to September 2025. Medium never really committed to a real API, so we were never able to add incoming webmention support, and we had to use <a href="https://superfeedr.com/">Superfeedr</a> for outgoing webmentions. Medium gradually rate limited Superfeedr down into nothingness, so by the time we turned it off, even outgoing webmentions weren't really working any more. Sigh. 🫡
+</li>
+
+<li id="rip-reddit" class="question">What happened to Reddit?</li>
+<li class="answer">
+<p>Bridgy supported backfeed for Reddit from April 2020 to December 2026. In late 2026, <a href="https://www.reddit.com/r/redditdev/comments/1wubcvf/moving_data_api_apps_to_the_developer_platform/">Reddit announced that it was shutting down its API</a> and moving all apps to its new <a href="https://developers.reddit.com/docs">Devvit platform</a>, which runs apps on Reddit's own servers, installs them per subreddit instead of per user, and doesn't support OAuth. That's fundamentally incompatible with how Bridgy works, so <a href="https://github.com/snarfed/bridgy/issues/2255">we reluctantly turned it off</a>. 🫡
+</p>
 </li>
 
 <li id="profile-link" class="question">Why does my web site URL need to be in my social network profile?</li>
@@ -320,7 +327,7 @@ account or publish as me. Isn't that a security hole?</li>
 <li id="registration-api" class="question">Can users sign up for Bridgy without leaving my site or application?</li>
 
 <p>Not exactly, but you can get close. Direct your users to <code>POST</code> to a Bridgy registration URL of the form <code>https://brid.gy/SITE/start</code> (where SITE is
-<code>flickr</code>, <code>github</code>, <code>mastodon</code>, or <code>reddit</code>) with the parameters:</p>
+<code>flickr</code>, <code>github</code>, or <code>mastodon</code>) with the parameters:</p>
 
 <ul>
 <li><code>feature</code>, a comma-separated list of features, usually <code>listen</code> (ie backfeed), <code>publish</code>, or <code>listen,publish</code></li>
@@ -350,7 +357,6 @@ POST <a href="https://brid.gy/github/start">https://brid.gy/github/start</a>
   <li><b>Mastodon</b> has <a href="https://docs.joinmastodon.org/api/permissions/">a number of fine grained permissions</a>, but backfeed needs most of the read categories, and publish needs most of the write ones, so Bridgy just asks for blanket read and write permission for each. Backfeed also uses your block list to suppress responses from accounts you've blocked, which <a href="https://docs.joinmastodon.org/api/rest/blocks/#get-api-v1-blocks">Mastodon unfortunately bundles with write access</a> and reports as <em>modify account relationships</em>. We don't actually modify any account relationships, promise!</li>
   <li><b>Tumblr</b> doesn't have permissions at all, <a href="https://www.tumblr.com/docs/en/api/v2#oauth">just full access or nothing.</a> <a href="/static/permissions_screenshots/tumblr.png">Screenshot.</a></li>
   <li><b>WordPress.com</b>: doesn't have permissions at all, <a href="https://developer.wordpress.com/docs/oauth2/">just full access or nothing.</a> We ask for read and write access to a single blog that you specify, so we can see and handle new blog posts and to create comments. <a href="/static/permissions_screenshots/wordpress.com.png">Screenshot.</a></li>
-  <li><b>Reddit</b> allows you to permit access to different <a href="https://www.reddit.com/api/v1/scopes.json">scopes</a>, we're asking for permission to confirm your identity and read posts that you can read.</li>
   <li><b>Bluesky</b> doesn't currently have a proper auth setup - instead, we use an app-specific password that you generate in order to act on your behalf.</li>
 </ul>
 </li>
@@ -517,7 +523,6 @@ Here are the properties Bridgy uses:
 <li>Flickr comments and favorites on your photos.</li>
 <li>GitHub comments and emoji reactions on your issues and pull requests from other people. (Not your own, since <a href="#GitHub+responses">we rely on notifications</a>, which those don't generate.)</li>
 <li>Mastodon replies, favorites, reposts, and mentions. (We can't backfeed links to your site because <a href="https://github.com/mastodon/mastodon/issues/9529#issuecomment-447577703">Mastodon has no global search</a>, and even <a href="https://docs.joinmastodon.org/user/network/#search">local instance search is limited to hashtags, your own posts, and opted in accounts only</a>.)</li>
-<li>Reddit posts that link to your site and the top-level comments on those posts.</li>
 <li>Bluesky replies, likes, and reposts.</li>
 </ul>
 </li>
@@ -622,7 +627,7 @@ them</a>, and it also uses it to
 officially syndicating your posts and other people just mentioning them</a>.
 </p>
 
-<p>Flickr and GitHub only allow one web site link in your profile, so Bridgy <a href="https://github.com/snarfed/bridgy/issues/483">also looks for links in your profile's description field</a>. Reddit doesn't have a spot for any website links so Bridgy just searches your profile description.</p>
+<p>Flickr and GitHub only allow one web site link in your profile, so Bridgy <a href="https://github.com/snarfed/bridgy/issues/483">also looks for links in your profile's description field</a>.</p>
 </li>
 
 <li id="order" class="question">Why are the Bridgy comments on my site out of
@@ -678,9 +683,6 @@ so that recipients can fetch and parse them.
 
 <p>Examples:</p>
 <ul>
-<li><a href="/post/reddit/bonkerfield/iyrjpwq">
-  /post/reddit/bonkerfield/iyrjpwq
-</a></li>
 <li><a href="/comment/github/tantek/mozilla:standards-positions:155/mozilla:standards-positions:487311060">
   /comment/github/tantek/mozilla:standards-positions:155/mozilla:standards-positions:487311060
 </a></li>
@@ -705,7 +707,7 @@ so that recipients can fetch and parse them.
 <li>You can add <code>?format=json</code> to the end of any URL to get the
   JSON-formatted version.
 </li>
-<li>For Instagram, Reddit, and GitHub, <code class='keyword'>USER_ID</code> is your
+<li>For Instagram and GitHub, <code class='keyword'>USER_ID</code> is your
   username, but for Flickr and Mastodon, it's your numeric user id.
   For Bluesky, it's your DID.
   <code class='value'>LIKED_BY_USER_ID</code> and
