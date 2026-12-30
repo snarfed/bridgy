@@ -55,7 +55,7 @@ carbox =            { editable = true, path = "../carbox" }
 flask-gae-static =  { editable = true, path = "../flask-gae-static" }
 granary =           { editable = true, path = "../granary" }
 lexrpc =            { editable = true, path = "../lexrpc" }
-mf2util =           { editable = true, path = "../mf2util" }
+# mf2util =           { editable = true, path = "../mf2util" }
 oauth-dropins =     { editable = true, path = "../oauth-dropins" }
 pywebutil =         { editable = true, path = "../webutil" }
 secp256k1 =         { editable = true, path = "../secp256k1-py" }
