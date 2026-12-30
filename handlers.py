@@ -38,6 +38,9 @@ logger = logging.getLogger(__name__)
 
 CACHE_CONTROL = {'Cache-Control': 'public, max-age=900'}  # 15m
 
+# silos whose APIs are dead. we only serve their existing responses, from the datastore
+DATASTORE_ONLY = ('reddit', 'twitter')
+
 TEMPLATE = string.Template("""\
 <!DOCTYPE html>
 <html>
@@ -121,8 +124,8 @@ class Item(View):
     self.source = source_cls.get_by_id(key_id)
     if not self.source:
       error(f'Source {site} {key_id} not found')
-    elif (self.source.status == 'disabled' or
-          'listen' not in self.source.features) and self.source.SHORT_NAME != 'twitter':
+    elif ((self.source.status == 'disabled' or 'listen' not in self.source.features)
+          and self.source.SHORT_NAME not in DATASTORE_ONLY):
       error(f'Source {self.source.bridgy_path()} is disabled for backfeed')
 
     format = request.values.get('format', 'html')
@@ -223,7 +226,7 @@ class Post(Item):
   def get_item(self, post_id):
     posts = None
 
-    if self.source.SHORT_NAME == 'twitter':
+    if self.source.SHORT_NAME in DATASTORE_ONLY:
       resp = models.Response.get_by_id(self.source.gr_source.tag_uri(post_id))
       if resp and resp.response_json:
         posts = [json_loads(resp.response_json)]
@@ -245,7 +248,7 @@ class Post(Item):
 
 class Comment(Item):
   def get_item(self, post_id, comment_id):
-    if self.source.SHORT_NAME == 'twitter':
+    if self.source.SHORT_NAME in DATASTORE_ONLY:
       cmt = post = None
       resp = models.Response.get_by_id(self.source.gr_source.tag_uri(comment_id))
       if resp and resp.response_json:
@@ -299,7 +302,7 @@ class Reaction(Item):
 
 class Repost(Item):
   def get_item(self, post_id, share_id):
-    if self.source.SHORT_NAME == 'twitter':
+    if self.source.SHORT_NAME in DATASTORE_ONLY:
       repost = post = None
       resp = models.Response.get_by_id(self.source.gr_source.tag_uri(share_id))
       if resp and resp.response_json:
