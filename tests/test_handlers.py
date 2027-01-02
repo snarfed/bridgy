@@ -42,7 +42,7 @@ class HandlersTest(testutil.AppTest):
     FakeGrSource.activities = self.activities
     self.post_html = f"""\
 <article class="h-entry">
-<span class="p-uid">tag:fa.ke,2013:000</span>
+<data class="p-uid" value="tag:fa.ke,2013:000"></data>
   <span class="p-author h-card">
     <data class="p-uid" value="{self.source.user_tag_id()}"></data>
     <a class="u-url" href="http://fa.ke/{self.source.key.id()}">fa.ke/{self.source.key.id()}</a>
@@ -203,7 +203,7 @@ asdf http://other/link qwert
   def test_comment(self):
     self.check_response('/comment/fake/%s/000/a1-b2.c3', f"""\
 <article class="h-entry">
-<span class="p-uid">tag:fa.ke,2013:a1-b2.c3</span>
+<data class="p-uid" value="tag:fa.ke,2013:a1-b2.c3"></data>
   <span class="p-author h-card">
     <img class="u-photo" src="https://example.com/ryan/image" alt="" />
   </span>
@@ -255,7 +255,7 @@ asdf http://other/link qwert
 
     resp = self.check_response('/like/fake/%s/000/111', """\
 <article class="h-entry">
-<span class="p-uid">tag:fa.ke,2013:111</span>
+<data class="p-uid" value="tag:fa.ke,2013:111"></data>
   <span class="p-author h-card">
     <span class="p-name">Alice</span>
     <img class="u-photo" src="https://example.com/ryan/image" alt="" />
@@ -283,7 +283,7 @@ asdf http://other/link qwert
 
     self.check_response('/react/fake/%s/000/111/scissors', """\
 <article class="h-entry">
-<span class="p-uid">tag:fa.ke,2013:000_scissors_by_111</span>
+<data class="p-uid" value="tag:fa.ke,2013:000_scissors_by_111"></data>
   <span class="p-author h-card">
     <span class="p-name">Alice</span>
     <img class="u-photo" src="https://example.com/ryan/image" alt="" />
@@ -318,7 +318,7 @@ asdf http://other/link qwert
 
     self.check_response('/repost/fake/%s/000/111', """\
 <article class="h-entry">
-<span class="p-uid">tag:fa.ke,2013:111</span>
+<data class="p-uid" value="tag:fa.ke,2013:111"></data>
   <span class="p-author h-card">
     <data class="p-uid" value="tag:fa.ke,2013:reposter_id"></data>
     <a class="u-url" href="http://personal.domain/">personal.domain</a>
@@ -352,7 +352,7 @@ asdf http://other/link qwert
 
     self.check_response('/rsvp/fake/%s/000/111', """\
 <article class="h-entry">
-<span class="p-uid">tag:fa.ke,2013:111</span>
+<data class="p-uid" value="tag:fa.ke,2013:111"></data>
   <span class="p-author h-card">
     <data class="p-uid" value="tag:fa.ke,2013:rsvper_id"></data>
     <a class="u-url" href="http://fa.ke/rsvper_id">fa.ke/rsvper_id</a>
@@ -385,7 +385,7 @@ asdf http://other/link qwert
 
     self.check_response('/rsvp/fake/%s/000/111', """\
 <article class="h-entry">
-<span class="p-uid">tag:fa.ke,2013:111</span>
+<data class="p-uid" value="tag:fa.ke,2013:111"></data>
   <span class="p-author h-card">
     <a class="p-name u-url" href="http://fa.ke/host">Mrs. Host</a>
   </span>
@@ -426,7 +426,7 @@ asdf http://other/link qwert
 
     self.check_response('/comment/fake/%s/000/111', """\
 <article class="h-entry">
-<span class="p-uid"></span>
+<data class="p-uid" value=""></data>
   <div class="e-content p-name">
   qwert
   <a class="u-mention" aria-hidden="true" href="http://other/link"></a>
@@ -446,7 +446,7 @@ asdf http://other/link qwert
     FakeGrSource.comment = {'content': 'qwert'}
     self.check_response('/comment/fake/%s/000/111', """\
 <article class="h-entry">
-<span class="p-uid"></span>
+<data class="p-uid" value=""></data>
   <div class="e-content p-name">
   qwert
   <a class="u-mention" aria-hidden="true" href="http://other/link?a=b"></a>
@@ -473,7 +473,7 @@ asdf http://other/link qwert
     }
     self.check_response('/comment/fake/%s/000/111', """\
 <article class="h-entry">
-<span class="p-uid"></span>
+<data class="p-uid" value=""></data>
   <div class="e-content p-name">
   <a class="u-mention" aria-hidden="true" href="http://all/"></a>
   <a class="u-mention" aria-hidden="true" href="http://mention/only"></a>
@@ -494,7 +494,7 @@ asdf http://other/link qwert
     }
     self.check_response('/post/fake/%s/000', """\
 <article class="h-entry">
-<span class="p-uid">tag:fa.ke,2013:000</span>
+<data class="p-uid" value="tag:fa.ke,2013:000"></data>
   <span class="p-name"></span>
   <div class="">
   </div>
