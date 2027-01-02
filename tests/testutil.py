@@ -513,7 +513,7 @@ class TestCase(testutil.TestCase):
 
   @staticmethod
   def clear_datastore():
-    resp = orig_requests_post(f'http://0.0.0.0:8089/reset')
+    resp = orig_requests_post(f'http://{ndb_client.host}/reset')
     resp.raise_for_status()
 
   def _task_spec(self, create_task_request):
